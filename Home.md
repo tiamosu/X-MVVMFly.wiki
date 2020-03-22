@@ -27,7 +27,7 @@ android {
         sourceCompatibility JavaVersion.VERSION_1_8
     }
 
-    //使用 kotlin
+    //使用 kotlin 时，配置
     kotlinOptions {
         jvmTarget = "1.8"
     }
