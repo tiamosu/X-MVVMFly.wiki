@@ -3,6 +3,7 @@
 
 ```kotlin
 implementation 'me.tiamosu:fly:1.0.0'
+
 ---------------------- 以下是扩展库 ----------------------
 
 //想使用 Glide 请依赖 fly-imageloader-glide 扩展库
