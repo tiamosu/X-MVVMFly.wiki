@@ -208,7 +208,7 @@ val apiService = getAppComponent().repositoryManager()
 
 #### 2.5 Activity和Fragment的基类使用
 
-> IFlyBaseView 提供了相关 API，具体实现查看 [BaseFlyFragment](#https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyFragment.kt)、[BaseFlyActivity](#https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyActivity.kt)
+> IFlyBaseView 提供了相关 API，具体实现查看 [BaseFlyFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyFragment.kt)、[BaseFlyActivity](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyActivity.kt)
 
 ```kotlin
 interface IFlyBaseView {
