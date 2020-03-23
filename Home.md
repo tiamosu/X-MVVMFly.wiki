@@ -204,7 +204,72 @@ val apiService = getAppComponent().repositoryManager()
 
 #### 2.4 单Activity多Fragment
 
-> 使用 [fragmentation-androidx](https://github.com/tiamosu/fragmentation-androidx) 库，本项目fork自 [(YoKeyword/Fragmentation)](https://github.com/YoKeyword/Fragmentation)，已适配androidx。具体使用示例可查看：[Wiki](https://github.com/YoKeyword/Fragmentation/wiki)
+> 使用 [fragmentation-androidx](https://github.com/tiamosu/fragmentation-androidx) 库，本项目fork自 [(YoKeyword/Fragmentation)](https://github.com/YoKeyword/Fragmentation)，已适配androidx。具体使用示例可查看：[Wiki](https://github.com/tiamosu/fragmentation-androidx/wiki)
+
+#### 2.5 基类使用
+
+> IFlyBaseView 提供了相关 API，具体实现查看 [BaseFlyFragment](#https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyFragment.kt)、[BaseFlyActivity](#https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyActivity.kt)
+
+```kotlin
+interface IFlyBaseView {
+
+    /**
+     * 用于布局加载，如果[getLayoutId]返回0，则不会生产视图
+     */
+    fun getLayoutId(): Int
+
+    /**
+     * 生成布局视图
+     */
+    fun setContentView()
+
+    /**
+     * 可自定义用于初始相关数据
+     */
+    fun initAny(savedInstanceState: Bundle?)
+
+    /**
+     * 用于初始化数据
+     */
+    fun initData(bundle: Bundle?)
+
+    /**
+     * 用于初始化View
+     */
+    fun initView(savedInstanceState: Bundle?, contentView: View?)
+
+    /**
+     * 用于初始化事件
+     */
+    fun initEvent()
+
+    /**
+     * 再次可见时，是否重新请求数据，默认为false则只请求一次数据
+     */
+    fun isNeedReload(): Boolean
+
+    /**
+     * 用于加载数据、处理相关业务逻辑等（Fragment 已进行懒加载适配）
+     */
+    fun doBusiness()
+
+    /**
+     * 是否开启网络状态变化监听，默认为 false
+     */
+    fun isCheckNetChanged(): Boolean
+
+    /**
+     * 网络是否连接可用
+     */
+    fun onNetworkStateChanged(isConnected: Boolean)
+
+    /**
+     * 用于网络连接恢复后加载
+     */
+    fun onNetReConnect()
+}
+```
+
 
 ### 3 功能使用
 
