@@ -70,9 +70,9 @@ android {
 
 > 如果您想使用 Glide, 请看 [fly-imageloader-glide](#41-fly-imageloader-glide)
 
-### 2 快速开始
+## 2 快速开始
 
-#### 2.1 ConfigModule
+### 2.1 ConfigModule
 
 > ConfigModule 用来给框架配置各种自定义属性和功能, 配合 [GlobalConfigModule](#31-app-全局配置信息使用-dagger-注入) 使用, 功能非常强大
 
@@ -100,7 +100,7 @@ class GlobalConfiguration : ConfigModule {
 </application>
 ```
 
-#### 2.2 AppComponent
+### 2.2 AppComponent
 
 > Application 的生命周期和 App 是一致的, 所以适合提供一些单例对象, 本框架使用 Dagger2 管理, 使用 AppComponent 来提供全局所有的单例对象, 现在在 App 的任何地方, 都可通过 BaseFlyApplication (可自定义 Application, 实现 IFlyApp 接口即可) 的 getAppComponent() (非静态) 方法 (快捷方法 getAppComponent()), 拿到 AppComponent 里面声明的所有单例对象
 
@@ -193,7 +193,7 @@ interface AppComponent {
 }
 ```
 
-#### 2.3 RepositoryManager
+### 2.3 RepositoryManager
 
 > RepositoryManager 用来管理网络请求层
 
@@ -202,13 +202,13 @@ val apiService = getAppComponent().repositoryManager()
     .obtainRetrofitService(ApiService::class.java)
 ```
 
-#### 2.4 单Activity多Fragment
+### 2.4 单Activity多Fragment
 
 > 使用 [fragmentation-androidx](https://github.com/tiamosu/fragmentation-androidx) 库，本项目fork自 [(YoKeyword/Fragmentation)](https://github.com/YoKeyword/Fragmentation)，已适配androidx。具体使用示例可查看：[Wiki](https://github.com/tiamosu/fragmentation-androidx/wiki)
 
-#### 2.5 Activity和Fragment的基类使用
+#### 2.4.1 基类使用
 
-> IFlyBaseView 提供了相关 API，具体实现查看 [BaseFlyFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyFragment.kt)、[BaseFlyActivity](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyActivity.kt)
+> IFlyBaseView 提供了相关 API，具体实现查看 [BaseFlyFragment](../../blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyFragment.kt)、[BaseFlyActivity](../../blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyActivity.kt)
 
 ```kotlin
 interface IFlyBaseView {
@@ -270,10 +270,12 @@ interface IFlyBaseView {
 }
 ```
 
+#### 2.4.2 ProxyActivity
+> Demo 中提供的一个 Activity 代理类，用于简便加载 RootFragment 。[查看](../../blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/base/ProxyActivity.kt)
 
-### 3 功能使用
+## 3 功能使用
 
-#### 3.1 App 全局配置信息(使用 Dagger 注入)
+### 3.1 App 全局配置信息(使用 Dagger 注入)
 
 > GlobalConfigModule 使用建造者模式将 App 的全局配置信息封装进 Module (使用 Dagger 注入到需要配置信息的地方), 可以配置 CacheFile、Interceptor 等, 甚至于 Retrofit、Okhttp、Gson 都可以自定义配置, 因为使用的是建造者模式, 所以如您有其他配置信息需要使用 Dagger 注入, 直接就可以添加进 Builder, 并且不会影响到其他地方
 
@@ -314,7 +316,7 @@ class GlobalConfiguration : ConfigModule {
 }
 ```
 
-#### 3.2 全局捕捉 Http 请求和响应
+### 3.2 全局捕捉 Http 请求和响应
 
 > 在 [全局配置类](#31-app-全局配置信息使用-dagger-注入) 中通过 GlobalConfigModule.Builder.globalHttpHandler() 方法传入 GlobalHttpHandler
 
@@ -359,7 +361,7 @@ class GlobalConfiguration : ConfigModule {
 }
 ```
 
-#### 3.3 全局错误处理及发生错误时重新执行
+### 3.3 全局错误处理及发生错误时重新执行
 
 > 如果需要使用 Rxjava 的全局错误处理, 需要在 [全局配置类](#31-app-全局配置信息使用-dagger-注入) 中通过 GlobalConfigModule.Builder.responseErroListener() 方法传入 ResponseErroListener, 并在 Rxjava 每次订阅调用 subscribe() 方法时, 传入 ErrorHandleSubscriber 实例, ErrorHandleSubscriber 实例的创建需要传入 AppComponent 中提供的 RxErrorHandler, ErrorHandleSubscriber 已经默认实现了 OnError 方法, 如想自定义可以重写 OnError 方法
 
@@ -380,7 +382,7 @@ class GlobalConfiguration : ConfigModule {
 }
 ```
 
-#### 3.4 ImageLoader 如何扩展以及切换图片请求框架
+### 3.4 ImageLoader 如何扩展以及切换图片请求框架
 
 > 本框架默认使用 Glide 实现图片加载功能, 使用 ImageLoader 为业务层提供统一的图片请求接口, ImageLoader 使用策略模式和建造者模式, 可以动态切换图片请求框架 (比如说切换成 Picasso), 并且加载图片时传入的参数也可以随意扩展 ( loadImage() 方法在需要扩展参数时, 调用端也不需要改动, 全部通过 Builder 扩展, 比如您想让内部的图片加载框架清除缓存，您只需要定义个 boolean 字段, 内部的图片加载框架根据这个字段 if|else 做不同的操作, 其他操作同理, 当需要切换图片请求框架或图片请求框架升级后变更了 Api 时, 这里可以将影响范围降到最低, 所以封装 ImageLoader 是为了屏蔽这个风险)
 
@@ -491,7 +493,7 @@ ImageLoader.loadImage(
 )
 ```
 
-#### 3.5 FlyAppDelegate(代理 Application 的生命周期)
+### 3.5 FlyAppDelegate(代理 Application 的生命周期)
 
 > FlyAppDelegate 可以代理 Application 的生命周期, 在对应的生命周期, 执行对应的逻辑, 因为 Java 只能单继承, 所以当遇到某些三方库需要继承于它的 Application 的时候, 就只有自定义 Application 并继承于三方库的 Application, 这时就不用再继承 BaseFlyApplication, 只用在自定义 Application 中对应的生命周期调用 FlyAppDelegate 的对应方法 (Application 一定要实现 IFlyApp 接口), 框架就能照常运行, 并且 Application 中对应的生命周期可使用以下方式扩展
 
@@ -515,9 +517,9 @@ class GlobalConfiguration : ConfigModule {
 }
 ```
 
-### 4 Fly 扩展库
+## 4 Fly 扩展库
 
-#### 4.1 fly-imageloader-glide
+### 4.1 fly-imageloader-glide
 
 > fly-imageloader-glide 扩展库中实现了基于 Glide 的 ImageLoaderStrategy, 如果想使用其他图片加载框架, 请自行实现 ImageLoaderStrategy, 关于 ImageLoaderStrategy 的介绍, 请看 [这里](#34-imageloader-如何扩展以及切换图片请求框架)
 
@@ -553,7 +555,7 @@ ImageLoader.loadImage(
 )
 ```
 
-#### 4.2 fly-http
+### 4.2 fly-http
 
 * 依赖 fly-http
 
