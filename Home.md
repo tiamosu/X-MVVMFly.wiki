@@ -249,7 +249,7 @@ class GlobalConfiguration : ConfigModule {
 
 #### 3.2 全局捕捉 Http 请求和响应
 
-> 在 [全局配置类](#31-app-全局配置信息(使用-dagger-注入)) 中通过 GlobalConfigModule.Builder.globalHttpHandler() 方法传入 GlobalHttpHandler
+> 在 [全局配置类](#31-app-全局配置信息使用-dagger-注入) 中通过 GlobalConfigModule.Builder.globalHttpHandler() 方法传入 GlobalHttpHandler
 
 ```kotlin
 class GlobalConfiguration : ConfigModule {
@@ -295,7 +295,7 @@ class GlobalConfiguration : ConfigModule {
 
 #### 3.3 全局错误处理及发生错误时重新执行
 
-> 如果需要使用 Rxjava 的全局错误处理, 需要在 [全局配置类](#31-app-全局配置信息(使用-dagger-注入)) 中通过 GlobalConfigModule.Builder.responseErroListener() 方法传入 ResponseErroListener, 并在 Rxjava 每次订阅调用 subscribe() 方法时, 传入 ErrorHandleSubscriber 实例, ErrorHandleSubscriber 实例的创建需要传入 AppComponent 中提供的 RxErrorHandler, ErrorHandleSubscriber 已经默认实现了 OnError 方法, 如想自定义可以重写 OnError 方法
+> 如果需要使用 Rxjava 的全局错误处理, 需要在 [全局配置类](#31-app-全局配置信息使用-dagger-注入) 中通过 GlobalConfigModule.Builder.responseErroListener() 方法传入 ResponseErroListener, 并在 Rxjava 每次订阅调用 subscribe() 方法时, 传入 ErrorHandleSubscriber 实例, ErrorHandleSubscriber 实例的创建需要传入 AppComponent 中提供的 RxErrorHandler, ErrorHandleSubscriber 已经默认实现了 OnError 方法, 如想自定义可以重写 OnError 方法
 
 ```kotlin
 class GlobalConfiguration : ConfigModule {
@@ -397,7 +397,7 @@ class PicassoImageConfig private constructor(builder: Buidler) : ImageConfig() {
 }
 ```
 
-* 在 App 刚刚启动初始化时, 通过 [GlobalConfigModule](#31-app-全局配置信息(使用-dagger-注入)) 传入上面扩展的 PicassoImageLoaderStrategy, 也可以在 App 运行期间通过 AppComponent 拿到 ImageLoader 对象后, 调用 setLoadImgStrategy(PicassoImageLoaderStrategy()) 替换之前的实现 (默认使用 `Glide`)
+* 在 App 刚刚启动初始化时, 通过 [GlobalConfigModule](#31-app-全局配置信息使用-dagger-注入) 传入上面扩展的 PicassoImageLoaderStrategy, 也可以在 App 运行期间通过 AppComponent 拿到 ImageLoader 对象后, 调用 setLoadImgStrategy(PicassoImageLoaderStrategy()) 替换之前的实现 (默认使用 `Glide`)
 
 ```kotlin
 方法一：通过 GlobalConfigModule 传入
