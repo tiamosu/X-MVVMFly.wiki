@@ -204,7 +204,7 @@ val apiService = getAppComponent().repositoryManager()
 
 ### 2.4 单Activity多Fragment
 
-> 使用 [fragmentation-androidx](https://github.com/tiamosu/fragmentation-androidx) 库，本项目fork自 [(YoKeyword/Fragmentation)](https://github.com/YoKeyword/Fragmentation)，已适配androidx。具体使用示例可查看：[Wiki](https://github.com/tiamosu/fragmentation-androidx/wiki)
+> 使用 [fragmentation-androidx](https://github.com/tiamosu/fragmentation-androidx) 库，该库 fork 自 [(YoKeyword/Fragmentation)](https://github.com/YoKeyword/Fragmentation)，已适配 androidx。具体使用示例可查看：[Wiki](https://github.com/tiamosu/fragmentation-androidx/wiki)
 
 #### 2.4.1 基类使用
 
@@ -580,3 +580,46 @@ ImageLoader.loadImage(
 implementation 'me.tiamosu:fly-http:1.0.0' 
 ```
 
+> 该库基于 [RxEasyHttp](https://github.com/zhou-you/RxEasyHttp) 实现的。主要功能：1、全局设置超时时间；2、支持请求错误重试相关参数，包括重试次数、重试延时时间；3、支持支持get、post、put、delete请求；4、支持支持自定义请求；5、支持文件上传、下载；6、支持全局公共请求头；7、支持全局公共参数；8、支持okHttp相关参数，包括拦截器；9、支持Retrofit相关参数；10、支持Cookie管理
+
+#### 4.2.1 全局配置
+
+```kotlin
+class App : BaseApplication() {
+
+    override fun onCreate() {
+        super.onCreate()
+        val httpHeaders = HttpHeaders()
+        httpHeaders.put(HttpHeaders.HEAD_KEY_USER_AGENT, HttpHeaders.userAgent)
+        FlyHttp.instance
+            .debug("FlyHttp", BuildConfig.DEBUG)
+            .setBaseUrl(Api.APP_DOMAIN)
+            .setReadTimeOut(60 * 1000)
+            .setWriteTimeOut(60 * 1000)
+            .setConnectTimeout(60 * 1000)
+            .setOkHttpProxy(Proxy.NO_PROXY)
+            .setHostnameVerifier(HttpsUtils.DefaultHostnameVerifier())
+            .setCertificates()
+            .addInterceptor(CustomSignInterceptor())
+            .setOkHttpConnectionPool(ConnectionPool())
+            .setCallbackExecutor(getAppComponent().executorService())
+            .addCommonHeaders(httpHeaders)
+    }
+}
+```
+
+> 配置优先级方面：BaseRequest > FlyHttp > GlobalConfiguration#applyOptions [全局配置类](#31-app-全局配置信息使用-dagger-注入)
+
+#### 4.2.2 Callback回调
+
+* 主要分为两大类：①、缓存回调 (CacheResultCallback)；②、非缓存回调 (ResultCallback)
+
+> 缓存回调：主要实现对于字符串 string 进行缓存。其中提供了 StringCallback (返回字符串)、JsonCallback (返回Json数据) 两个回调，用户可自行继承 CacheResultCallback 实现功能。JsonCallback 构造函数提供入参回调 IGenericsSerializator，用户可自行针对 Json 数据进行处理。库中提供了 [JsonConvert](../../blob/master/fly-http/src/main/java/com/tiamosu/fly/http/convert/JsonConvert.kt) 对于字符串转 Json 数据的一个简单实现。
+
+> 非缓存回调：提供了 BitmapCallback (返回图片Bitmap)、FileCallback (返回文件类型数据)、FileContentCallback (返回文本内容数据) 三个回调，用户可自行继承 ResultCallback 实现功能。
+
+
+
+## 5 结语
+
+* 感谢本框架所使用到的所有三方库的 Author，感谢各位对本库的喜欢~~~
