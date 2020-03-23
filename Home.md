@@ -273,6 +273,23 @@ interface IFlyBaseView {
 #### 2.4.2 ProxyActivity
 > Demo 中提供的一个 Activity 代理类，用于简便加载 RootFragment 。[查看](../../blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/base/ProxyActivity.kt)
 
+### 2.5 MVVM
+
+#### 2.5.1 ViewModel
+
+> Demo 中提供了对于 ViewModel 的一些简单应用，支持延迟初始化加载。在 [BaseViewModel](../../blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/base/BaseViewModel.kt) 中，添加了常用的一些 api 回调，比如：showToast()、showLoading()、hideLoading()等，用户可自行配置。
+
+```kotlin
+ //支持入参
+ private val viewModel: UploadViewModel by lazyViewModel(vararg arguments: Any)
+```
+
+> Demo 中还实现了 Application 级的 [SharedViewModel](../../blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/bridge/SharedViewModel.kt) ，可用于页面间通信。
+
+#### 2.5.2 LiveData
+
+> Demo 中提供了 [UnPeekLiveData](../../blob/master/fly/src/main/java/com/tiamosu/fly/integration/bridge/UnPeekLiveData.kt)，实现了非粘性的 LiveData。
+
 ## 3 功能使用
 
 ### 3.1 App 全局配置信息(使用 Dagger 注入)
