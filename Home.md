@@ -59,7 +59,7 @@ android {
 
 #### 1.3.3 配置框架自定义属性
 
-> 本框架使用和 Glide v3.0 相同的方式来配置自定义属性, 需要在 AndroidManifest 中声明它, [详情](#)
+> 本框架使用和 Glide v3.0 相同的方式来配置自定义属性, 需要在 AndroidManifest 中声明它, [详情](#21-configmodule)
 
 ```xml
 <!-- fly 配置 -->
@@ -70,13 +70,13 @@ android {
 </application>
 ```
 
-> 如果您想使用 Glide, 请看 [fly-imageloader-glide](#)
+> 如果您想使用 Glide, 请看 [fly-imageloader-glide](#41-fly-imageloader-glide)
 
 ### 2 快速开始
 
 #### 2.1 ConfigModule
 
-> ConfigModule 用来给框架配置各种自定义属性和功能, 配合 [GlobalConfigModule](#) 使用, 功能非常强大
+> ConfigModule 用来给框架配置各种自定义属性和功能, 配合 [GlobalConfigModule](#31-app-全局配置信息(使用-dagger-注入)) 使用, 功能非常强大
 
 * 新建一个类实现 `ConfigModule` 接口, 并在 AndroidManifest 中声明
 
@@ -200,8 +200,8 @@ interface AppComponent {
 > RepositoryManager 用来管理网络请求层
 
 ```kotlin
-getAppComponent().repositoryManager()
-    .obtainRetrofitService(serviceClass: Class<T>, retrofit: Retrofit? = null)
+val apiService = getAppComponent().repositoryManager()
+    .obtainRetrofitService(ApiService::class.java)
 ```
 
 ### 3 功能使用
@@ -210,7 +210,7 @@ getAppComponent().repositoryManager()
 
 > GlobalConfigModule 使用建造者模式将 App 的全局配置信息封装进 Module (使用 Dagger 注入到需要配置信息的地方), 可以配置 CacheFile、Interceptor 等, 甚至于 Retrofit、Okhttp、Gson 都可以自定义配置, 因为使用的是建造者模式, 所以如您有其他配置信息需要使用 Dagger 注入, 直接就可以添加进 Builder, 并且不会影响到其他地方
 
-* GlobalConfigModule 需依赖于 [ConfigModule](#) 使用
+* GlobalConfigModule 需依赖于 [ConfigModule](#21-configmodule) 使用
 
 ```kotlin
 class GlobalConfiguration : ConfigModule {
@@ -222,6 +222,7 @@ class GlobalConfiguration : ConfigModule {
     }
 
     override fun applyOptions(context: Context, builder: GlobalConfigModule.Builder) {
+        //使用 builder 可以为框架配置一些信息
         builder
              //添加域名
             .baseurl(Api.APP_DOMAIN)
@@ -248,7 +249,7 @@ class GlobalConfiguration : ConfigModule {
 
 #### 3.2 全局捕捉 Http 请求和响应
 
-> 在 [全局配置类](#) 中通过 GlobalConfigModule.Builder.globalHttpHandler() 方法传入 GlobalHttpHandler
+> 在 [全局配置类](#31-app-全局配置信息(使用-dagger-注入)) 中通过 GlobalConfigModule.Builder.globalHttpHandler() 方法传入 GlobalHttpHandler
 
 ```kotlin
 class GlobalConfiguration : ConfigModule {
@@ -256,6 +257,7 @@ class GlobalConfiguration : ConfigModule {
     override fun applyOptions(context: Context, builder: GlobalConfigModule.Builder) {
         builder
             .globalHttpHandler(object : GlobalHttpHandler {
+
                 /**
                  * 这里可以先客户端一步拿到每一次 Http 请求的结果, 可以先解析成 Json, 再做一些操作, 如检测到 token 过期后
                  * 重新请求 token, 并重新执行请求
@@ -293,7 +295,7 @@ class GlobalConfiguration : ConfigModule {
 
 #### 3.3 全局错误处理及发生错误时重新执行
 
-> 如果需要使用 Rxjava 的全局错误处理, 需要在 [全局配置类](#) 中通过 GlobalConfigModule.Builder.responseErroListener() 方法传入 ResponseErroListener, 并在 Rxjava 每次订阅调用 subscribe() 方法时, 传入 ErrorHandleSubscriber 实例, ErrorHandleSubscriber 实例的创建需要传入 AppComponent 中提供的 RxErrorHandler, ErrorHandleSubscriber 已经默认实现了 OnError 方法, 如想自定义可以重写 OnError 方法
+> 如果需要使用 Rxjava 的全局错误处理, 需要在 [全局配置类](#31-app-全局配置信息(使用-dagger-注入)) 中通过 GlobalConfigModule.Builder.responseErroListener() 方法传入 ResponseErroListener, 并在 Rxjava 每次订阅调用 subscribe() 方法时, 传入 ErrorHandleSubscriber 实例, ErrorHandleSubscriber 实例的创建需要传入 AppComponent 中提供的 RxErrorHandler, ErrorHandleSubscriber 已经默认实现了 OnError 方法, 如想自定义可以重写 OnError 方法
 
 ```kotlin
 class GlobalConfiguration : ConfigModule {
@@ -395,7 +397,7 @@ class PicassoImageConfig private constructor(builder: Buidler) : ImageConfig() {
 }
 ```
 
-* 在 App 刚刚启动初始化时, 通过 [GlobalConfigModule](#) 传入上面扩展的 PicassoImageLoaderStrategy, 也可以在 App 运行期间通过 AppComponent 拿到 ImageLoader 对象后, 调用 setLoadImgStrategy(PicassoImageLoaderStrategy()) 替换之前的实现 (默认使用 `Glide`)
+* 在 App 刚刚启动初始化时, 通过 [GlobalConfigModule](#31-app-全局配置信息(使用-dagger-注入)) 传入上面扩展的 PicassoImageLoaderStrategy, 也可以在 App 运行期间通过 AppComponent 拿到 ImageLoader 对象后, 调用 setLoadImgStrategy(PicassoImageLoaderStrategy()) 替换之前的实现 (默认使用 `Glide`)
 
 ```kotlin
 方法一：通过 GlobalConfigModule 传入
@@ -451,7 +453,7 @@ class GlobalConfiguration : ConfigModule {
 
 #### 4.1 fly-imageloader-glide
 
-> fly-imageloader-glide 扩展库中实现了基于 Glide 的 ImageLoaderStrategy, 如果想使用其他图片加载框架, 请自行实现 ImageLoaderStrategy, 关于 ImageLoaderStrategy 的介绍, 请看 [这里](#)
+> fly-imageloader-glide 扩展库中实现了基于 Glide 的 ImageLoaderStrategy, 如果想使用其他图片加载框架, 请自行实现 ImageLoaderStrategy, 关于 ImageLoaderStrategy 的介绍, 请看 [这里](#34-imageloader-如何扩展以及切换图片请求框架)
 
 * 依赖 fly-imageloader-glide
 
