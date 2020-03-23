@@ -76,7 +76,7 @@ android {
 
 #### 2.1 ConfigModule
 
-> ConfigModule 用来给框架配置各种自定义属性和功能, 配合 [GlobalConfigModule](#31-app-全局配置信息(使用-dagger-注入)) 使用, 功能非常强大
+> ConfigModule 用来给框架配置各种自定义属性和功能, 配合 [GlobalConfigModule](#31-app-全局配置信息-使用-dagger-注入-) 使用, 功能非常强大
 
 * 新建一个类实现 `ConfigModule` 接口, 并在 AndroidManifest 中声明
 
