@@ -206,7 +206,7 @@ val apiService = getAppComponent().repositoryManager()
 
 > 使用 [fragmentation-androidx](https://github.com/tiamosu/fragmentation-androidx) 库，本项目fork自 [(YoKeyword/Fragmentation)](https://github.com/YoKeyword/Fragmentation)，已适配androidx。具体使用示例可查看：[Wiki](https://github.com/tiamosu/fragmentation-androidx/wiki)
 
-#### 2.5 基类使用
+#### 2.5 Activity和Fragment的基类使用
 
 > IFlyBaseView 提供了相关 API，具体实现查看 [BaseFlyFragment](#https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyFragment.kt)、[BaseFlyActivity](#https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyActivity.kt)
 
@@ -259,7 +259,7 @@ interface IFlyBaseView {
     fun isCheckNetChanged(): Boolean
 
     /**
-     * 网络是否连接可用
+     * 网络状态变化监听，是否连接可用
      */
     fun onNetworkStateChanged(isConnected: Boolean)
 
