@@ -202,6 +202,10 @@ val apiService = getAppComponent().repositoryManager()
     .obtainRetrofitService(ApiService::class.java)
 ```
 
+#### 2.4 单Activity多Fragment
+
+> 使用 [fragmentation-androidx](https://github.com/tiamosu/fragmentation-androidx) 库，本项目fork自 [(YoKeyword/Fragmentation)](https://github.com/YoKeyword/Fragmentation)，已适配androidx。具体使用示例可查看：[Wiki](https://github.com/YoKeyword/Fragmentation/wiki)
+
 ### 3 功能使用
 
 #### 3.1 App 全局配置信息(使用 Dagger 注入)
