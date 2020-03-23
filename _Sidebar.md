@@ -12,7 +12,11 @@
     * 2.2 [AppComponent](#22-appcomponent)
     * 2.3 [RepositoryManager](#23-repositorymanager)
     * 2.4 [单Activity多Fragment](#24-单activity多fragment)
-    * 2.5 [Activity和Fragment的基类使用](#25-activity和fragment的基类使用)
+        * 2.4.1 [基类使用](#241-基类使用)
+        * 2.4.2 [ProxyActivity](#242-proxyActivity)
+    * 2.5 [MVVM](#25-mvvm)
+        * 2.5.1 [ViewModel](#251-viewmodel)
+        * 2.5.2 [LiveData](#252-livedata)
 
 * 3 [功能使用](#3-功能使用)
     * 3.1 [App 全局配置信息(使用 Dagger 注入)](#31-app-全局配置信息使用-dagger-注入)
