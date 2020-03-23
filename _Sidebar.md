@@ -11,6 +11,7 @@
     * 2.1 [ConfigModule](#21-configmodule)
     * 2.2 [AppComponent](#22-appcomponent)
     * 2.3 [RepositoryManager](#23-repositorymanager)
+    * 2.4 [单Activity多Fragment](#24-单activity多fragment)
 
 * 3 [功能使用](#3-功能使用)
     * 3.1 [App 全局配置信息(使用 Dagger 注入)](#31-app-全局配置信息使用-dagger-注入)
