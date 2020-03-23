@@ -255,7 +255,6 @@ class GlobalConfiguration : ConfigModule {
     override fun applyOptions(context: Context, builder: GlobalConfigModule.Builder) {
         builder
             .globalHttpHandler(object : GlobalHttpHandler {
-
                 /**
                  * 这里可以先客户端一步拿到每一次 Http 请求的结果, 可以先解析成 Json, 再做一些操作, 如检测到 token 过期后
                  * 重新请求 token, 并重新执行请求
@@ -299,10 +298,10 @@ class GlobalConfiguration : ConfigModule {
 class GlobalConfiguration : ConfigModule {
 
     override fun applyOptions(context: Context, builder: GlobalConfigModule.Builder) {
-        //RxJava2 取消订阅后，抛出的异常无法捕获，将导致程序崩溃
+        //RxJava2 取消订阅后，抛出的异常无法捕获，将导致程序崩溃，处理方法如下：
         setRxJavaErrorHandler(object : RxJavaErrorHandlerCallback {
             override fun onCallback(throwable: Throwable?): Boolean {
-                //自行处理全局 Error，返回 true 则不继续执行类中默认代码
+                //自行处理 Error，返回 true 则不继续执行类中默认实现代码
                 return false
             }
         })
