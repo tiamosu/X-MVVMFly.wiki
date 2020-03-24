@@ -3,15 +3,15 @@
 ### 1.1 导入框架
 
 ```kotlin
-implementation 'me.tiamosu:fly:1.0.0'
+implementation 'me.tiamosu:fly:{最新版}'
 
 ---------------------- 以下是扩展库 ----------------------
 
 //想使用 Glide 请依赖 fly-imageloader-glide 扩展库
-implementation 'me.tiamosu:fly-imageloader-glide:1.0.0' 
+implementation 'me.tiamosu:fly-imageloader-glide:{最新版}' 
 
 //想使用 FlyHttp ( RxJava2 + Retrofit2 + OkHttp ) 请依赖 fly-http 扩展库
-implementation 'me.tiamosu:fly-http:1.0.0' 
+implementation 'me.tiamosu:fly-http:{最新版}' 
 ```
 
 ### 1.2 配置 build.gradle
@@ -543,7 +543,7 @@ class GlobalConfiguration : ConfigModule {
 * 依赖 fly-imageloader-glide
 
 ```kotlin
-implementation 'me.tiamosu:fly-imageloader-glide:1.0.0' 
+implementation 'me.tiamosu:fly-imageloader-glide:{最新版}' 
 ```
 
 * 注册 GlideImageLoaderStrategy
@@ -577,7 +577,7 @@ ImageLoader.loadImage(
 * 依赖 fly-http
 
 ```kotlin
-implementation 'me.tiamosu:fly-http:1.0.0' 
+implementation 'me.tiamosu:fly-http:{最新版}' 
 ```
 
 > 该库基于 [RxEasyHttp](https://github.com/zhou-you/RxEasyHttp) 实现的。主要功能：1、全局设置超时时间；2、支持请求错误重试相关参数，包括重试次数、重试延时时间；3、支持支持get、post、put、delete请求；4、支持支持自定义请求；5、支持文件上传、下载；6、支持全局公共请求头；7、支持全局公共参数；8、支持okHttp相关参数，包括拦截器；9、支持Retrofit相关参数；10、支持Cookie管理
