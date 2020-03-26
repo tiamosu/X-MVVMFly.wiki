@@ -278,6 +278,10 @@ interface IFlyBaseView {
 
 > Demo 中提供了 [UnPeekLiveData](../../blob/master/fly/src/main/java/com/tiamosu/fly/integration/bridge/UnPeekLiveData.kt)，实现了非粘性的 LiveData。
 
+#### 2.5.3 DataBinding
+
+> Demo 中提供了 [BaseDBActivity](../../blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/base/BaseDBActivity.kt)、[BaseDBFragment](../../blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/base/BaseDBFragment.kt)，具体用法：[查看示例](../../blob/master/module/module_main/src/main/java/com/tiamosu/fly/module/main/ui/fragments/MainFragment.kt)
+
 ## 3 功能使用
 
 ### 3.1 App 全局配置信息(使用 Dagger 注入)
