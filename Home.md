@@ -227,24 +227,9 @@ interface IFlyBaseView {
     fun setContentView()
 
     /**
-     * 可自定义用于初始相关数据
-     */
-    fun initAny(savedInstanceState: Bundle?)
-
-    /**
      * 用于初始化数据
      */
-    fun initData(bundle: Bundle?)
-
-    /**
-     * 用于初始化View
-     */
-    fun initView(savedInstanceState: Bundle?, contentView: View?)
-
-    /**
-     * 用于初始化事件
-     */
-    fun initEvent()
+    fun initAny()
 
     /**
      * 再次可见时，是否重新请求数据，默认为false则只请求一次数据
@@ -252,12 +237,12 @@ interface IFlyBaseView {
     fun isNeedReload(): Boolean
 
     /**
-     * 用于加载数据、处理相关业务逻辑等（Fragment 已进行懒加载适配）
+     * 用于加载数据、处理相关业务逻辑等（Fragment懒加载）
      */
     fun doBusiness()
 
     /**
-     * 是否开启网络状态变化监听，默认为 false
+     * 是否开启网络状态变化监听
      */
     fun isCheckNetChanged(): Boolean
 
