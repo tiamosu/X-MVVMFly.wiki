@@ -17,7 +17,7 @@
     * 2.5 [MVVM](#25-mvvm)
         * 2.5.1 [ViewModel](#251-viewmodel)
         * 2.5.2 [LiveData](#252-livedata)
-        * 2.5.3 [DataBinding](#253-DataBinding)
+        * 2.5.3 [DataBinding](#253-databinding)
 
 * 3 [功能使用](#3-功能使用)
     * 3.1 [App 全局配置信息(使用 Dagger 注入)](#31-app-全局配置信息使用-dagger-注入)
