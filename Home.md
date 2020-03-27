@@ -381,7 +381,7 @@ class GlobalConfiguration : ConfigModule {
         //RxJava2 取消订阅后，抛出的异常无法捕获，将导致程序崩溃，处理方法如下：
         setRxJavaErrorHandler(object : RxJavaErrorHandlerCallback {
             override fun onCallback(throwable: Throwable?): Boolean {
-                //自行处理 Error，返回 true 则不继续执行类中默认实现代码
+                //自行拦截处理，默认返回 false； 若返回 true，则不继续往下执行
                 return false
             }
         })
