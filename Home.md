@@ -2,7 +2,7 @@
 
 ### 1.1 导入框架
 
-```kotlin
+```gradle
 implementation 'me.tiamosu:fly:{最新版}'
 
 ---------------------- 以下是扩展库 ----------------------
@@ -21,7 +21,7 @@ implementation 'me.tiamosu:fly-livedata-bus:{最新版}'
 
 * 在 app 的 build.gradle 中进行 Lambda 配置
 
-```kotlin
+```gradle
 android {
     compileOptions {
         targetCompatibility JavaVersion.VERSION_1_8
@@ -532,7 +532,7 @@ class GlobalConfiguration : ConfigModule {
 
 * 依赖 fly-imageloader-glide
 
-```kotlin
+```gradle
 implementation 'me.tiamosu:fly-imageloader-glide:{最新版}' 
 ```
 
@@ -566,7 +566,7 @@ ImageLoader.loadImage(
 
 * 依赖 fly-http
 
-```kotlin
+```gradle
 implementation 'me.tiamosu:fly-http:{最新版}' 
 ```
 
@@ -614,7 +614,7 @@ class App : BaseApplication() {
 
 * 请依赖 fly-livedata-bus
 
-```kotlin
+```gradle
 implementation 'me.tiamosu:fly-livedata-bus:{最新版}'
 ```
 
