@@ -19,8 +19,6 @@ implementation 'me.tiamosu:fly-livedata-bus:{最新版}'
 
 ### 1.2 配置 build.gradle
 
-#### 1.2.1 使用 Lambda
-
 * 在 app 的 build.gradle 中进行 Lambda 配置
 
 ```kotlin
