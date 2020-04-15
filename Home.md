@@ -267,7 +267,7 @@ interface IFlyBaseView {
 }
 ```
 
-#### 2.4.1 [BaseFlyActivity](../../blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyActivity.kt)
+#### 2.4.1 [BaseFlyActivity](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyActivity.kt)
 
 ```kotlin
 abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
@@ -320,7 +320,7 @@ abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
 }
 ```
 
-#### 2.4.2 [BaseFlyFragment](../../blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyFragment.kt)
+#### 2.4.2 [BaseFlyFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyFragment.kt)
 
 ```kotlin
 abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
@@ -386,24 +386,24 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
 
 #### 2.5.1 ViewModel
 
-> Demo 中提供了对于 ViewModel 的一些简单应用，支持延迟初始化加载。在 [BaseViewModel](../../blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/base/BaseViewModel.kt) 中，添加了常用的一些 api 回调，比如：showToast()、showLoading()、hideLoading()等，用户可自行配置。
+> Demo 中提供了对于 ViewModel 的一些简单应用，支持延迟初始化加载。在 [BaseViewModel](https://github.com/tiamosu/X-MVVMFly/blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/base/BaseViewModel.kt) 中，添加了常用的一些 api 回调，比如：showToast()、showLoading()、hideLoading()等，用户可自行配置。
 
 ```kotlin
  //支持入参
  private val viewModel: UploadViewModel by lazyViewModel(vararg arguments: Any)
 ```
 
-> Demo 中还实现了 Application 级的 [SharedViewModel](../../blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/bridge/SharedViewModel.kt) ，可用于页面间通信。
+> Demo 中还实现了 Application 级的 [SharedViewModel](https://github.com/tiamosu/X-MVVMFly/blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/bridge/SharedViewModel.kt) ，可用于页面间通信。
 
 #### 2.5.2 LiveData
 
-> 库中提供了 [UnPeekLiveData](../../blob/master/fly/src/main/java/com/tiamosu/fly/integration/bridge/UnPeekLiveData.kt)，实现了非粘性的 LiveData 以及 [SingleLiveEvent](../../blob/master/fly/src/main/java/com/tiamosu/fly/integration/bridge/SingleLiveEvent.kt)，实现了单一触发的 LiveData。。
+> 库中提供了 [UnPeekLiveData](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/integration/bridge/UnPeekLiveData.kt)，实现了非粘性的 LiveData 以及 [SingleLiveEvent](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/integration/bridge/SingleLiveEvent.kt)，实现了单一触发的 LiveData。。
 
 #### 2.5.3 DataBinding
 
-> Demo 中提供了 [BaseDBActivity](../../blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/base/BaseDBActivity.kt)、[BaseDBFragment](../../blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/base/BaseDBFragment.kt)，具体用法：[查看示例](../../blob/master/module/module_main/src/main/java/com/tiamosu/fly/module/main/ui/fragments/MainFragment.kt)
+> Demo 中提供了 [BaseDBActivity](https://github.com/tiamosu/X-MVVMFly/blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/base/BaseDBActivity.kt)、[BaseDBFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/base/BaseDBFragment.kt)，具体用法：[查看示例](https://github.com/tiamosu/X-MVVMFly/blob/master/module/module_main/src/main/java/com/tiamosu/fly/module/main/ui/fragments/MainFragment.kt)
 
-#### 2.5.4 Navigation 扩展，详细查看 [NavigationKt](../../blob/master/fly/src/main/java/com/tiamosu/fly/integration/ext/NavigationKt.kt)
+#### 2.5.4 Navigation 扩展，详细查看 [NavigationKt](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/integration/ext/NavigationKt.kt)
 
 ## 3 功能使用
 
@@ -729,7 +729,7 @@ class App : BaseApplication() {
 
 * 主要分为两大类：①、缓存回调 (CacheResultCallback)；②、非缓存回调 (ResultCallback)
 
-> 缓存回调：主要实现对于字符串 string 进行缓存。其中提供了 StringCallback (返回字符串)、JsonCallback (返回Json数据) 两个回调，用户可自行继承 CacheResultCallback 实现功能。JsonCallback 构造函数提供入参回调 IGenericsSerializator，用户可自行针对 Json 数据进行处理。库中提供了 [JsonConvert](../../blob/master/fly-http/src/main/java/com/tiamosu/fly/http/convert/JsonConvert.kt) 对于字符串转 Json 数据的一个简单实现。
+> 缓存回调：主要实现对于字符串 string 进行缓存。其中提供了 StringCallback (返回字符串)、JsonCallback (返回Json数据) 两个回调，用户可自行继承 CacheResultCallback 实现功能。JsonCallback 构造函数提供入参回调 IGenericsSerializator，用户可自行针对 Json 数据进行处理。库中提供了 [JsonConvert](https://github.com/tiamosu/X-MVVMFly/blob/master/fly-http/src/main/java/com/tiamosu/fly/http/convert/JsonConvert.kt) 对于字符串转 Json 数据的一个简单实现。
 
 > 非缓存回调：提供了 BitmapCallback (返回图片Bitmap)、FileCallback (返回文件类型数据)、FileContentCallback (返回文本内容数据) 三个回调，用户可自行继承 ResultCallback 实现功能。
 
