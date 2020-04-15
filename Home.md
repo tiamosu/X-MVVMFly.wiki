@@ -403,7 +403,8 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
 
 > Demo 中提供了 [BaseDBActivity](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/base/BaseDBActivity.kt)、[BaseDBFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/base/BaseDBFragment.kt)，具体用法：[查看示例](https://github.com/tiamosu/X-MVVMFly/blob/master/app/src/main/java/com/tiamosu/fly/demo/ui/fragments/MainFragment.kt)
 
-#### 2.5.4 Navigation 扩展，详细查看 [NavigationKt](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/integration/ext/NavigationKt.kt)
+#### 2.5.4 Navigation 扩展
+> 详细查看 [NavigationKt](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/integration/ext/NavigationKt.kt)
 
 ## 3 功能使用
 
