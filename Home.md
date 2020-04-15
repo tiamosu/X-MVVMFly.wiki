@@ -205,7 +205,7 @@ val apiService = getAppComponent().repositoryManager()
 
 ### 2.4 基础类使用
 
-> IFlyBaseView 提供了相关 API，具体实现查看 [BaseFlyFragment](#241-baseflyfragment)、[BaseFlyActivity](#242-baseflyactivity)
+> IFlyBaseView 提供了相关 API，具体实现查看 [BaseFlyActivity](#241-baseflyactivity)、[BaseFlyFragment](#242-baseflyfragment)
 
 ```kotlin
 interface IFlyBaseView {
@@ -267,7 +267,60 @@ interface IFlyBaseView {
 }
 ```
 
-#### 2.4.1 [BaseFlyFragment](../../blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyFragment.kt)
+#### 2.4.1 [BaseFlyActivity](../../blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyActivity.kt)
+
+```kotlin
+abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
+    private val networkDelegate by lazy { NetworkDelegate() }
+    var rootView: View? = null
+
+    //防止多次加载数据
+    private var isDataLoaded = false
+
+    override fun getContext(): AppCompatActivity = this
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        //添加网络状态监听
+        networkDelegate.addNetworkObserve(this)
+
+        initParameters(intent.extras)
+        setContentView()
+        initView(rootView)
+        initEvent()
+        tryLoadData(true)
+    }
+
+    override fun setContentView() {
+        if (getLayoutId() > 0) {
+            rootView = View.inflate(getContext(), getLayoutId(), null)
+            setContentView(rootView)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (isCheckNetChanged()) {
+            networkDelegate.hasNetWork(this)
+        }
+        tryLoadData(false)
+    }
+
+    private fun tryLoadData(isCreate: Boolean) {
+        if (isCreate) {
+            doBusiness()
+            isDataLoaded = true
+        } else if (isNeedReload()) {
+            if (!isDataLoaded) {
+                doBusiness()
+            }
+            isDataLoaded = false
+        }
+    }
+}
+```
+
+#### 2.4.2 [BaseFlyFragment](../../blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyFragment.kt)
 
 ```kotlin
 abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
@@ -324,59 +377,6 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
         if (isNeedReload() || !isDataLoaded) {
             doBusiness()
             isDataLoaded = true
-        }
-    }
-}
-```
-
-#### 2.4.2 [BaseFlyActivity](../../blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyActivity.kt)
-
-```kotlin
-abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
-    private val networkDelegate by lazy { NetworkDelegate() }
-    var rootView: View? = null
-
-    //防止多次加载数据
-    private var isDataLoaded = false
-
-    override fun getContext(): AppCompatActivity = this
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        //添加网络状态监听
-        networkDelegate.addNetworkObserve(this)
-
-        initParameters(intent.extras)
-        setContentView()
-        initView(rootView)
-        initEvent()
-        tryLoadData(true)
-    }
-
-    override fun setContentView() {
-        if (getLayoutId() > 0) {
-            rootView = View.inflate(getContext(), getLayoutId(), null)
-            setContentView(rootView)
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        if (isCheckNetChanged()) {
-            networkDelegate.hasNetWork(this)
-        }
-        tryLoadData(false)
-    }
-
-    private fun tryLoadData(isCreate: Boolean) {
-        if (isCreate) {
-            doBusiness()
-            isDataLoaded = true
-        } else if (isNeedReload()) {
-            if (!isDataLoaded) {
-                doBusiness()
-            }
-            isDataLoaded = false
         }
     }
 }
