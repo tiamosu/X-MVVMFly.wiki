@@ -203,13 +203,9 @@ val apiService = getAppComponent().repositoryManager()
     .obtainRetrofitService(ApiService::class.java)
 ```
 
-### 2.4 单Activity多Fragment
+### 2.4 基础类使用
 
-> 使用 [fragmentation-androidx](https://github.com/tiamosu/fragmentation-androidx) 库，该库 fork 自 [(YoKeyword/Fragmentation)](https://github.com/YoKeyword/Fragmentation)，已适配 androidx。具体使用示例可查看：[Wiki](https://github.com/tiamosu/fragmentation-androidx/wiki)
-
-#### 2.4.1 基类使用
-
-> IFlyBaseView 提供了相关 API，具体实现查看 [BaseFlyFragment](../../blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyFragment.kt)、[BaseFlyActivity](../../blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyActivity.kt)
+> IFlyBaseView 提供了相关 API，具体实现查看 [BaseFlyFragment](#241-baseflyfragment)、[BaseFlyActivity](#242-baseflyactivity)
 
 ```kotlin
 interface IFlyBaseView {
@@ -225,14 +221,29 @@ interface IFlyBaseView {
     fun setContentView()
 
     /**
-     * 用于初始化数据
+     * 上下文
      */
-    fun initAny()
+    fun getContext(): Context
+
+    /**
+     * 用于初始化参数
+     */
+    fun initParameters(bundle: Bundle?)
+
+    /**
+     * 用于初始化 View
+     */
+    fun initView(rootView: View?)
+
+    /**
+     * 用于绑定事件
+     */
+    fun initEvent()
 
     /**
      * 再次可见时，是否重新请求数据，默认为false则只请求一次数据
      */
-    fun isNeedReload(): Boolean
+    fun isNeedReload() = false
 
     /**
      * 用于加载数据、处理相关业务逻辑等（Fragment懒加载）
@@ -240,24 +251,136 @@ interface IFlyBaseView {
     fun doBusiness()
 
     /**
-     * 是否开启网络状态变化监听
+     * 是否开启网络状态变化监听，默认不开启
      */
-    fun isCheckNetChanged(): Boolean
+    fun isCheckNetChanged() = false
 
     /**
      * 网络状态变化监听，是否连接可用
      */
-    fun onNetworkStateChanged(isConnected: Boolean)
+    fun onNetworkStateChanged(isConnected: Boolean) {}
 
     /**
      * 用于网络连接恢复后加载
      */
-    fun onNetReConnect()
+    fun onNetReConnect() {}
 }
 ```
 
-#### 2.4.2 ProxyActivity
-> Demo 中提供的一个 Activity 代理类，用于简便加载 RootFragment 。[查看](../../blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/base/ProxyActivity.kt)
+#### 2.4.1 [BaseFlyFragment](../../blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyFragment.kt)
+
+```kotlin
+abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
+    private val networkDelegate by lazy { NetworkDelegate() }
+    var inflater: LayoutInflater? = null
+    var container: ViewGroup? = null
+    var rootView: View? = null
+
+    //防止多次加载数据
+    private var isDataLoaded = false
+
+    override fun getContext(): AppCompatActivity = activity
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        //添加网络状态监听
+        networkDelegate.addNetworkObserve(this)
+        initParameters(arguments)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        this.inflater = inflater
+        this.container = container
+        setContentView()
+        return rootView
+    }
+
+    override fun setContentView() {
+        if (getLayoutId() > 0) {
+            rootView = inflater?.inflate(getLayoutId(), container, false)
+        }
+    }
+
+    override fun onLazyInitView() {
+        super.onLazyInitView()
+        initView(rootView)
+        initEvent()
+        tryLoadData()
+    }
+
+    override fun onSupportVisible() {
+        super.onSupportVisible()
+        if (isCheckNetChanged()) {
+            networkDelegate.hasNetWork(this)
+        }
+        tryLoadData()
+    }
+
+    private fun tryLoadData() {
+        if (isNeedReload() || !isDataLoaded) {
+            doBusiness()
+            isDataLoaded = true
+        }
+    }
+}
+```
+
+#### 2.4.2 [BaseFlyActivity](../../blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyActivity.kt)
+
+```kotlin
+abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
+    private val networkDelegate by lazy { NetworkDelegate() }
+    var rootView: View? = null
+
+    //防止多次加载数据
+    private var isDataLoaded = false
+
+    override fun getContext(): AppCompatActivity = this
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        //添加网络状态监听
+        networkDelegate.addNetworkObserve(this)
+
+        initParameters(intent.extras)
+        setContentView()
+        initView(rootView)
+        initEvent()
+        tryLoadData(true)
+    }
+
+    override fun setContentView() {
+        if (getLayoutId() > 0) {
+            rootView = View.inflate(getContext(), getLayoutId(), null)
+            setContentView(rootView)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (isCheckNetChanged()) {
+            networkDelegate.hasNetWork(this)
+        }
+        tryLoadData(false)
+    }
+
+    private fun tryLoadData(isCreate: Boolean) {
+        if (isCreate) {
+            doBusiness()
+            isDataLoaded = true
+        } else if (isNeedReload()) {
+            if (!isDataLoaded) {
+                doBusiness()
+            }
+            isDataLoaded = false
+        }
+    }
+}
+```
 
 ### 2.5 MVVM
 
@@ -274,11 +397,13 @@ interface IFlyBaseView {
 
 #### 2.5.2 LiveData
 
-> Demo 中提供了 [UnPeekLiveData](../../blob/master/fly/src/main/java/com/tiamosu/fly/integration/bridge/UnPeekLiveData.kt)，实现了非粘性的 LiveData。
+> 库中提供了 [UnPeekLiveData](../../blob/master/fly/src/main/java/com/tiamosu/fly/integration/bridge/UnPeekLiveData.kt)，实现了非粘性的 LiveData 以及 [SingleLiveEvent](../../blob/master/fly/src/main/java/com/tiamosu/fly/integration/bridge/SingleLiveEvent.kt)，实现了单一触发的 LiveData。。
 
 #### 2.5.3 DataBinding
 
 > Demo 中提供了 [BaseDBActivity](../../blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/base/BaseDBActivity.kt)、[BaseDBFragment](../../blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/base/BaseDBFragment.kt)，具体用法：[查看示例](../../blob/master/module/module_main/src/main/java/com/tiamosu/fly/module/main/ui/fragments/MainFragment.kt)
+
+#### 2.5.4 Navigation 扩展，详细查看 [NavigationKt](../../blob/master/fly/src/main/java/com/tiamosu/fly/integration/ext/NavigationKt.kt)
 
 ## 3 功能使用
 
