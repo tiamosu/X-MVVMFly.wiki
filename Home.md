@@ -386,14 +386,14 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
 
 #### 2.5.1 ViewModel
 
-> Demo 中提供了对于 ViewModel 的一些简单应用，支持延迟初始化加载。在 [BaseViewModel](https://github.com/tiamosu/X-MVVMFly/blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/base/BaseViewModel.kt) 中，添加了常用的一些 api 回调，比如：showToast()、showLoading()、hideLoading()等，用户可自行配置。
+> Demo 中提供了对于 ViewModel 的一些简单应用，支持延迟初始化加载。在 [BaseViewModel](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/base/BaseViewModel.kt) 中，添加了常用的一些 api 回调，比如：showToast()、showLoading()、hideLoading()等，用户可自行配置。
 
 ```kotlin
  //支持入参
  private val viewModel: UploadViewModel by lazyViewModel(vararg arguments: Any)
 ```
 
-> Demo 中还实现了 Application 级的 [SharedViewModel](https://github.com/tiamosu/X-MVVMFly/blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/bridge/SharedViewModel.kt) ，可用于页面间通信。
+> Demo 中还实现了 Application 级的 [SharedViewModel](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/bridge/SharedViewModel.kt) ，可用于页面间通信。
 
 #### 2.5.2 LiveData
 
@@ -401,7 +401,7 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
 
 #### 2.5.3 DataBinding
 
-> Demo 中提供了 [BaseDBActivity](https://github.com/tiamosu/X-MVVMFly/blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/base/BaseDBActivity.kt)、[BaseDBFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/module/module_common/src/main/java/com/tiamosu/fly/module/common/base/BaseDBFragment.kt)，具体用法：[查看示例](https://github.com/tiamosu/X-MVVMFly/blob/master/module/module_main/src/main/java/com/tiamosu/fly/module/main/ui/fragments/MainFragment.kt)
+> Demo 中提供了 [BaseDBActivity](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/base/BaseDBActivity.kt)、[BaseDBFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/base/BaseDBFragment.kt)，具体用法：[查看示例](https://github.com/tiamosu/X-MVVMFly/blob/master/app/src/main/java/com/tiamosu/fly/demo/ui/fragments/MainFragment.kt)
 
 #### 2.5.4 Navigation 扩展，详细查看 [NavigationKt](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/integration/ext/NavigationKt.kt)
 
