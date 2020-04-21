@@ -390,18 +390,18 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
 
 ```kotlin
  //支持入参
- private val viewModel: UploadViewModel by lazyViewModel(vararg arguments: Any)
+ private val viewModel: MainViewModel by lazyViewModel(vararg arguments: Any)
 ```
 
 > Demo 中还实现了 Application 级的 [SharedViewModel](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/bridge/SharedViewModel.kt) ，可用于页面间通信。
 
 #### 2.5.2 LiveData
 
-> 库中提供了 [UnPeekLiveData](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/integration/bridge/UnPeekLiveData.kt)，实现了非粘性的 LiveData 以及 [SingleLiveEvent](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/integration/bridge/SingleLiveEvent.kt)，实现了单一触发的 LiveData。。
+> 库中提供了 [UnPeekLiveData](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/integration/bridge/UnPeekLiveData.kt)，实现了非粘性的 LiveData。
 
 #### 2.5.3 DataBinding
 
-> Demo 中提供了 [BaseDBActivity](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/base/BaseDBActivity.kt)、[BaseDBFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/base/BaseDBFragment.kt)，具体用法：[查看示例](https://github.com/tiamosu/X-MVVMFly/blob/master/app/src/main/java/com/tiamosu/fly/demo/ui/fragments/MainFragment.kt)
+> Demo 中提供了 [BaseVmDbActivity](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/base/BaseVmDbActivity.kt)、[BaseVmDbFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/base/BaseVmDbFragment.kt)，具体用法：[查看示例](https://github.com/tiamosu/X-MVVMFly/blob/master/app/src/main/java/com/tiamosu/fly/demo/ui/fragments/MainFragment.kt)
 
 #### 2.5.4 Navigation 扩展
 > 详细查看 [NavigationKt](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/integration/ext/NavigationKt.kt)
