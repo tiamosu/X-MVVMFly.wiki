@@ -71,6 +71,13 @@ android {
 
 > 如果您想使用 Glide, 请看 [fly-imageloader-glide](#41-fly-imageloader-glide)
 
+### 1.4 混淆
+本框架已配置混淆，会自动传递，使用时不用再另行配置。
+* fly: [consumer-rules.pro](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/consumer-rules.pro)、
+       [proguard-android-common.pro](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/proguard-android-common.pro)
+* fly-http：[consumer-rules.pro](https://github.com/tiamosu/X-MVVMFly/blob/master/fly-http/consumer-rules.pro)
+* fly-imageloader-glide：[consumer-rules.pro](https://github.com/tiamosu/X-MVVMFly/blob/master/fly-imageloader-glide/consumer-rules.pro)
+
 ## 2 快速开始
 
 ### 2.1 ConfigModule
