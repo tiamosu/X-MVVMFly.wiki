@@ -284,7 +284,7 @@ abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
     //防止多次加载数据
     private var isDataLoaded = false
 
-    override fun getContext(): AppCompatActivity = this
+    final override fun getContext(): AppCompatActivity = this
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -329,6 +329,8 @@ abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
 
 #### 2.4.2 [BaseFlyFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyFragment.kt)
 
+> 描述：生命周期调用顺序：[onAttach] → [onCreate] → [initParameters] → [onCreateView] → [onViewCreated] → [initView] → [onActivityCreated] → [onResume] → [onFlyLazyInitView] → [initEvent] → [onFlySupportVisible] → [onPause] → [onFlySupportInvisible] → [onDestroyView] → [onDestroy] → [onDetach]
+
 ```kotlin
 abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
     private val networkDelegate by lazy { NetworkDelegate() }
@@ -339,7 +341,7 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
     //防止多次加载数据
     private var isDataLoaded = false
 
-    override fun getContext(): AppCompatActivity = activity
+    final override fun getContext(): AppCompatActivity = activity
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -360,20 +362,33 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
     }
 
     override fun setContentView() {
-        if (getLayoutId() > 0) {
-            rootView = inflater?.inflate(getLayoutId(), container, false)
+        if (rootView == null) {
+            if (getLayoutId() > 0) {
+                rootView = inflater?.inflate(getLayoutId(), container, false)
+            }
+        } else {
+            // 缓存的 rootView 需要判断是否已经被加过 parent，如果有 parent 需要从 parent 删除，
+            // 要不然会发生这个 rootView 已经有 parent 的错误。
+            var viewParent: ViewParent
+            if (rootView!!.parent.also { viewParent = it } is ViewGroup) {
+                (viewParent as ViewGroup).removeView(rootView)
+            }
         }
     }
 
-    override fun onLazyInitView() {
-        super.onLazyInitView()
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
         initView(rootView)
+    }
+
+    override fun onFlyLazyInitView() {
+        super.onFlyLazyInitView()
         initEvent()
         tryLoadData()
     }
 
-    override fun onSupportVisible() {
-        super.onSupportVisible()
+    override fun onFlySupportVisible() {
+        super.onFlySupportVisible()
         if (isCheckNetChanged()) {
             networkDelegate.hasNetWork(this)
         }
@@ -387,6 +402,128 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
         }
     }
 }
+```
+
+#### 2.4.3 ViewPager2 懒加载适配
+
+> 详情查看：[FlySupportFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/fragmentation/FlySupportFragment.kt)
+
+```kotlin
+open class FlySupportFragment : Fragment(), IFlySupportFragment {
+    protected val fragmentTag by lazy { this.javaClass.simpleName }
+    private val delegate by lazy { FlySupportFragmentDelegate(this) }
+    internal lateinit var activity: AppCompatActivity
+
+    override fun getSupportDelegate() = delegate
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        Log.d(fragmentTag, "onAttach")
+        delegate.onAttach()
+        activity = context as AppCompatActivity
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Log.d(fragmentTag, "onCreate")
+        delegate.onCreate(savedInstanceState)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        delegate.onSaveInstanceState(outState)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        Log.d(fragmentTag, "onCreateView")
+        super.onViewCreated(view, savedInstanceState)
+        Log.d(fragmentTag, "onViewCreated")
+    }
+
+    override fun onActivityCreated(savedInstanceState: Bundle?) {
+        super.onActivityCreated(savedInstanceState)
+        Log.d(fragmentTag, "onActivityCreated")
+        delegate.onActivityCreated()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Log.d(fragmentTag, "onResume")
+        delegate.onResume()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Log.d(fragmentTag, "onPause")
+        delegate.onPause()
+    }
+
+    override fun onDestroyView() {
+        Log.d(fragmentTag, "onDestroyView")
+        delegate.onDestroyView()
+        super.onDestroyView()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d(fragmentTag, "onDestroy")
+    }
+
+    override fun onDetach() {
+        super.onDetach()
+        Log.d(fragmentTag, "onDetach")
+    }
+
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        Log.d(fragmentTag, "onHiddenChanged：$hidden")
+        delegate.onHiddenChanged(hidden)
+    }
+
+    /**
+     * 用于某些场景的懒加载，比如 FragmentAdapter 的懒加载、同级 Fragment 切换的懒加载
+     */
+    @CallSuper
+    override fun onFlyLazyInitView() {
+        Log.d(
+            fragmentTag,
+            "onFlyLazyInitView 用于某些场景的懒加载，比如 FragmentAdapter 的懒加载、同级 Fragment 切换的懒加载"
+        )
+    }
+
+    /**
+     * Fragment 对用户可见时
+     */
+    @CallSuper
+    override fun onFlySupportVisible() {
+        Log.d(fragmentTag, "onFlySupportVisible 真正的 Resume，开始相关操作")
+    }
+
+    /**
+     * Fragment 对用户不可见时
+     */
+    @CallSuper
+    override fun onFlySupportInvisible() {
+        Log.d(fragmentTag, "onFlySupportInvisible 真正的 Pause，结束相关操作")
+    }
+
+    /**
+     * 当 Fragment 对用户可见，执行 [onFlySupportVisible]
+     */
+    override fun isFlySupportVisible() = delegate.isSupportVisible()
+
+    /**
+     * 按返回键触发,前提是 [FlySupportActivity] 的 [FlySupportActivity.onBackPressed] 方法能被调用
+     *
+     * @return false 则继续向上传递，true 则消费掉该事件
+     */
+    override fun onBackPressedSupport() = delegate.onBackPressedSupport()
+}
+```
+
+#### 2.4.4 Fragment 返回监听
+```kotlin
+重写 onBackPressedSupport():Boolean 即可，示例请查看[HomeFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/app/src/main/java/com/tiamosu/fly/demo/ui/fragments/HomeFragment.kt)
 ```
 
 ### 2.5 MVVM
