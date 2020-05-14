@@ -276,6 +276,8 @@ interface IFlyBaseView {
 
 #### 2.4.1 [BaseFlyActivity](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyActivity.kt)
 
+> 描述：生命周期调用顺序：[onCreate] → [initParameters] → [initView] → [initEvent] → [createObserver] → [doBusiness] → [onStart] → [onResume] → [onPause] → [onStop] → [onDestroy]
+
 ```kotlin
 abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
     private val networkDelegate by lazy { NetworkDelegate() }
@@ -295,6 +297,7 @@ abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
         setContentView()
         initView(rootView)
         initEvent()
+        createObserver()
         tryLoadData(true)
     }
 
@@ -329,7 +332,7 @@ abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
 
 #### 2.4.2 [BaseFlyFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyFragment.kt)
 
-> 描述：生命周期调用顺序：[onAttach] → [onCreate] → [initParameters] → [onCreateView] → [onViewCreated] → [initView] → [onActivityCreated] → [onResume] → [onFlyLazyInitView] → [initEvent] → [doBusiness] → [onFlySupportVisible] → [onPause] → [onFlySupportInvisible] → [onDestroyView] → [onDestroy] → [onDetach]
+> 描述：生命周期调用顺序：[onAttach] → [onCreate] → [initParameters] → [onCreateView] → [onViewCreated] → [initView] → [onActivityCreated] → [onResume] → [onFlyLazyInitView] → [initEvent] → [createObserver] → [doBusiness] → [onFlySupportVisible] → [onPause] → [onFlySupportInvisible] → [onDestroyView] → [onDestroy] → [onDetach]
 
 ```kotlin
 abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
@@ -384,6 +387,7 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
     override fun onFlyLazyInitView() {
         super.onFlyLazyInitView()
         initEvent()
+        createObserver()
         tryLoadData()
     }
 
