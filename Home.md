@@ -329,7 +329,7 @@ abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
 
 #### 2.4.2 [BaseFlyFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyFragment.kt)
 
-> 描述：生命周期调用顺序：[onAttach] → [onCreate] → [initParameters] → [onCreateView] → [onViewCreated] → [initView] → [onActivityCreated] → [onResume] → [onFlyLazyInitView] → [initEvent] → [onFlySupportVisible] → [onPause] → [onFlySupportInvisible] → [onDestroyView] → [onDestroy] → [onDetach]
+> 描述：生命周期调用顺序：[onAttach] → [onCreate] → [initParameters] → [onCreateView] → [onViewCreated] → [initView] → [onActivityCreated] → [onResume] → [onFlyLazyInitView] → [initEvent] → [doBusiness] → [onFlySupportVisible] → [onPause] → [onFlySupportInvisible] → [onDestroyView] → [onDestroy] → [onDetach]
 
 ```kotlin
 abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
