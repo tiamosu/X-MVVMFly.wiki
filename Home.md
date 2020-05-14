@@ -534,7 +534,7 @@ open class FlySupportFragment : Fragment(), IFlySupportFragment {
 
 #### 2.5.1 ViewModel
 
-> Demo 中提供了对于 ViewModel 的一些简单应用，支持延迟初始化加载。在 [BaseViewModel](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/base/BaseViewModel.kt) 中，添加了常用的一些 api 回调，比如：showToast()、showLoading()、hideLoading()等，用户可自行配置。
+> Demo 中提供了对于 ViewModel 的一些简单应用，支持延迟初始化加载。在 [BaseViewModel](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/base/BaseViewModel.kt) 中，添加了常用的一些 api 回调，比如：showToast()、showLoading()、hideLoading() 等，用户可自行配置。
 
 ```kotlin
  //支持入参
