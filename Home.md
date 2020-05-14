@@ -556,7 +556,7 @@ open class FlySupportFragment : Fragment(), IFlySupportFragment {
 
 ## 3 功能使用
 
-> 可通过 getAppComponent() 拿到 AppComponent 中提供的相关实例。
+> 可通过 getAppComponent() 拿到 AppComponent 中提供的相关实例。[AppComponent](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/di/component/AppComponent.kt)
 
 ### 3.1 App 全局配置信息(使用 Dagger 注入)
 
