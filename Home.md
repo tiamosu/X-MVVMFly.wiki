@@ -276,9 +276,15 @@ interface IFlyBaseView {
 
 #### 2.4.1 [BaseFlyActivity](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyActivity.kt)
 
-> 描述：生命周期调用顺序：[onCreate] → [initParameters] → [initView] → [initEvent] → [createObserver] → [doBusiness] → [onStart] → [onResume] → [onPause] → [onStop] → [onDestroy]
-
 ```kotlin
+/**
+ * 描述：生命周期调用顺序：[onCreate] → [initParameters] → [initView] → [initEvent]
+ * → [createObserver] → [doBusiness] → [onStart] → [onResume] → [onPause]
+ * → [onStop] → [onDestroy]
+ *
+ * @author tiamosu
+ * @date 2020/2/18.
+ */
 abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
     private val networkDelegate by lazy { NetworkDelegate() }
     var rootView: View? = null
@@ -332,9 +338,16 @@ abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
 
 #### 2.4.2 [BaseFlyFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/base/BaseFlyFragment.kt)
 
-> 描述：生命周期调用顺序：[onAttach] → [onCreate] → [initParameters] → [onCreateView] → [onViewCreated] → [initView] → [onActivityCreated] → [onResume] → [onFlyLazyInitView] → [initEvent] → [createObserver] → [doBusiness] → [onFlySupportVisible] → [onPause] → [onFlySupportInvisible] → [onDestroyView] → [onDestroy] → [onDetach]
-
 ```kotlin
+/**
+ * 描述：生命周期调用顺序：[onAttach] → [onCreate] → [initParameters] → [onCreateView]
+ * → [onViewCreated] → [initView] → [onActivityCreated] → [onResume] → [initEvent]
+ * → [createObserver] → [onFlyLazyInitView] → [doBusiness] → [onFlySupportVisible]
+ * → [onPause] → [onFlySupportInvisible] → [onDestroyView] → [onDestroy] → [onDetach]
+ *
+ * @author tiamosu
+ * @date 2020/2/18.
+ */
 abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
     private val networkDelegate by lazy { NetworkDelegate() }
     var inflater: LayoutInflater? = null
@@ -384,19 +397,24 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
         initView(rootView)
     }
 
-    override fun onFlyLazyInitView() {
-        super.onFlyLazyInitView()
+    final override fun onLazyInitView() {
         initEvent()
         createObserver()
+        onFlyLazyInitView()
         tryLoadData()
     }
 
-    override fun onFlySupportVisible() {
-        super.onFlySupportVisible()
+    final override fun onSupportVisible() {
+        onFlySupportVisible()
+
         if (isCheckNetChanged()) {
             networkDelegate.hasNetWork(this)
         }
         tryLoadData()
+    }
+
+    final override fun onSupportInvisible() {
+        onFlySupportInvisible()
     }
 
     private fun tryLoadData() {
