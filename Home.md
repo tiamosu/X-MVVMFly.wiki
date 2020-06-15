@@ -12,9 +12,6 @@ implementation 'me.tiamosu:fly-imageloader-glide:{最新版}'
 
 //想使用 FlyHttp ( RxJava2 + Retrofit2 + OkHttp ) 请依赖 fly-http 扩展库
 implementation 'me.tiamosu:fly-http:{最新版}' 
-
-//想使用 LiveDataBus 请依赖 fly-livedata-bus 扩展库
-implementation 'me.tiamosu:fly-livedata-bus:{最新版}'
 ```
 
 ### 1.2 配置 build.gradle
