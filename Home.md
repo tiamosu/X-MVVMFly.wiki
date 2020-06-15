@@ -899,41 +899,6 @@ class App : BaseApplication() {
 
 > 非缓存回调：提供了 BitmapCallback (返回图片Bitmap)、FileCallback (返回文件类型数据)、FileContentCallback (返回文本内容数据) 三个回调，用户可自行继承 ResultCallback 实现功能。
 
-### 4.3 fly-livedata-bus
-
-> 基于 liveData 的事件总线 1.关联 activity / fragment 的生命周期，自动识别活动状态触发更新 2.可以发送两种事件：普通事件、粘性事件
-
-* 请依赖 fly-livedata-bus
-
-```gradle
-implementation 'me.tiamosu:fly-livedata-bus:{最新版}'
-```
-
-* 普通事件
-
-```kotlin
-//发送事件
-LiveDataBus.with<String>(EventTag.TAG_WITH_STRING)?.value = "随机生成一个数：${Math.random()}"
-
-//注册事件
-LiveDataBus.with<String>(EventTag.TAG_WITH_STRING)?.observe(viewLifecycleOwner, Observer {
-    tv_event_content.text = "接收信息：$it"
-})
-```
-
-* 粘性事件
-
-```kotlin
-//发送事件
-val busMessage = BusMessage("这是一条粘性事件信息，请查收~")
-LiveDataBus.withSticky<BusMessage>(EventTag.TAG_WITH_CLASS)?.value = busMessage
-
-//注册事件
-LiveDataBus.withSticky<BusMessage>(EventTag.TAG_WITH_CLASS)?.observe(viewLifecycleOwner, Observer {
-    tv_event_content.text = it.toString()
-})
-```
-
 
 ## 5 结语
 
