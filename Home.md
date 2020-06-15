@@ -248,6 +248,11 @@ interface IFlyBaseView {
     fun initEvent()
 
     /**
+     * 创建观察者
+     */
+    fun createObserver()
+
+    /**
      * 再次可见时，是否重新请求数据，默认为false则只请求一次数据
      */
     fun isNeedReload() = false
@@ -281,9 +286,6 @@ interface IFlyBaseView {
  * 描述：生命周期调用顺序：[onCreate] → [initParameters] → [initView] → [initEvent]
  * → [createObserver] → [doBusiness] → [onStart] → [onResume] → [onPause]
  * → [onStop] → [onDestroy]
- *
- * @author tiamosu
- * @date 2020/2/18.
  */
 abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
     private val networkDelegate by lazy { NetworkDelegate() }
@@ -344,9 +346,6 @@ abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
  * → [onViewCreated] → [initView] → [onActivityCreated] → [onResume] → [initEvent]
  * → [createObserver] → [onFlyLazyInitView] → [doBusiness] → [onFlySupportVisible]
  * → [onPause] → [onFlySupportInvisible] → [onDestroyView] → [onDestroy] → [onDetach]
- *
- * @author tiamosu
- * @date 2020/2/18.
  */
 abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
     private val networkDelegate by lazy { NetworkDelegate() }
@@ -502,10 +501,13 @@ open class FlySupportFragment : Fragment(), IFlySupportFragment {
         delegate.onHiddenChanged(hidden)
     }
 
+    override fun onLazyInitView() {}
+    override fun onSupportVisible() {}
+    override fun onSupportInvisible() {}
+
     /**
      * 用于某些场景的懒加载，比如 FragmentAdapter 的懒加载、同级 Fragment 切换的懒加载
      */
-    @CallSuper
     override fun onFlyLazyInitView() {
         Log.d(
             fragmentTag,
@@ -516,7 +518,6 @@ open class FlySupportFragment : Fragment(), IFlySupportFragment {
     /**
      * Fragment 对用户可见时
      */
-    @CallSuper
     override fun onFlySupportVisible() {
         Log.d(fragmentTag, "onFlySupportVisible 真正的 Resume，开始相关操作")
     }
@@ -524,7 +525,6 @@ open class FlySupportFragment : Fragment(), IFlySupportFragment {
     /**
      * Fragment 对用户不可见时
      */
-    @CallSuper
     override fun onFlySupportInvisible() {
         Log.d(fragmentTag, "onFlySupportInvisible 真正的 Pause，结束相关操作")
     }
@@ -559,11 +559,11 @@ open class FlySupportFragment : Fragment(), IFlySupportFragment {
  private val viewModel: MainViewModel by lazyViewModel(vararg arguments: Any)
 ```
 
-> Demo 中还实现了 Application 级的 [SharedViewModel](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/bridge/SharedViewModel.kt) ，可用于页面间通信。
+> Demo 中还实现了 Application 级的 [SharedViewModel](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/callback/SharedViewModel.kt) ，可用于页面间通信。
 
 #### 2.5.2 LiveData
 
-> 库中提供了 [UnPeekLiveData](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/integration/bridge/UnPeekLiveData.kt)，实现了非粘性的 LiveData。
+> 库中提供了 [EventLiveData](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/callback/EventLiveData.kt)，用于 callback 的情况，配合 MutableLiveData & SharedViewModel 的使用，发送完成后会把发送的对象自动销毁，防止内存增加
 
 #### 2.5.3 DataBinding
 
