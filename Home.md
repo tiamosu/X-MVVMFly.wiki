@@ -291,10 +291,16 @@ abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
     //防止多次加载数据
     private var isDataLoaded = false
 
+    //可用于初始化前做相关处理
+    open fun onCreateInit(savedInstanceState: Bundle?) = true
+
     final override fun getContext(): AppCompatActivity = this
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!onCreateInit(savedInstanceState)) {
+            return
+        }
         //添加网络状态监听
         networkDelegate.addNetworkObserve(this)
 
@@ -544,6 +550,8 @@ open class FlySupportFragment : Fragment(), IFlySupportFragment {
 
 > 重写函数 onBackPressedSupport() : Boolean 即可，示例请查看 [MainFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/app/src/main/java/com/tiamosu/fly/demo/ui/fragments/MainFragment.kt)
 
+#### 2.4.5 ViewPager2 动态刷新示例
+> 详情请查看 [ViewPager2Fragment](https://github.com/tiamosu/X-MVVMFly/blob/master/app/src/main/java/com/tiamosu/fly/demo/ui/fragments/ViewPager2Fragment.kt)
 
 ### 2.5 MVVM
 
