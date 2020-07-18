@@ -16,7 +16,7 @@
         * 2.4.2 [BaseFlyFragment](#242-baseflyfragment)
         * 2.4.3 [ViewPager2 懒加载适配](#243-viewpager2-懒加载适配)
         * 2.4.4 [Fragment 返回监听](#244-fragment-返回监听)
-        * 2.4.5 [ViewPager2 动态刷新](#245-viewpager2-动态刷新)
+        * 2.4.5 [ViewPager2 动态刷新示例](#245-viewpager2-动态刷新示例)
     * 2.5 [MVVM](#25-mvvm)
         * 2.5.1 [ViewModel](#251-viewmodel)
         * 2.5.2 [LiveData](#252-livedata)
