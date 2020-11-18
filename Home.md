@@ -301,11 +301,11 @@ abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
         if (!onCreateInit(savedInstanceState)) {
             return
         }
-        //添加网络状态监听
-        networkDelegate.addNetworkObserve(this)
-
         initParameters(intent.extras)
         setContentView()
+
+        //添加网络状态监听
+        networkDelegate.addNetworkObserve(this)
         initView(rootView)
         initEvent()
         createObserver()
@@ -363,8 +363,6 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        //添加网络状态监听
-        networkDelegate.addNetworkObserve(this)
         initParameters(arguments)
     }
 
@@ -396,6 +394,8 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        //添加网络状态监听
+        networkDelegate.addNetworkObserve(this)
         initView(rootView)
     }
 
@@ -573,6 +573,20 @@ open class FlySupportFragment : Fragment(), IFlySupportFragment {
 #### 2.5.3 DataBinding
 
 > Demo 中提供了 [BaseVmDbActivity](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/base/BaseVmDbActivity.kt)、[BaseVmDbFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/base/BaseVmDbFragment.kt)，具体用法：[查看示例](https://github.com/tiamosu/X-MVVMFly/blob/master/app/src/main/java/com/tiamosu/fly/demo/ui/fragments/MainFragment.kt)
+
+```gradle
+android {
+    //AS4.0以下
+    dataBinding {
+        enabled = true
+    }
+
+    //AS4.0以上
+    buildFeatures {
+        dataBinding = true
+    }
+}
+```
 
 #### 2.5.4 Navigation 扩展
 > 详细查看 [NavigationKt](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/integration/ext/NavigationKt.kt)
