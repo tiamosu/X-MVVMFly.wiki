@@ -883,7 +883,7 @@ ImageLoader.loadImage(
 implementation 'me.tiamosu:fly-http:{最新版}' 
 ```
 
-> 该库基于 [RxEasyHttp](https://github.com/zhou-you/RxEasyHttp) 实现的。主要功能：1、全局设置超时时间；2、支持请求错误重试相关参数，包括重试次数、重试延时时间；3、支持支持get、post、put、delete请求；4、支持支持自定义请求；5、支持文件上传、下载；6、支持全局公共请求头；7、支持全局公共参数；8、支持okHttp相关参数，包括拦截器；9、支持Retrofit相关参数；10、支持Cookie管理
+> 该库基于 [RxEasyHttp](https://github.com/zhou-you/RxEasyHttp) 实现的。主要功能：1、全局设置超时时间；2、支持请求错误重试相关参数，包括重试次数、重试延时时间；3、支持支持get、post、put、delete请求；4、支持支持自定义请求；5、支持文件上传、下载（支持断点下载）；6、支持全局公共请求头；7、支持全局公共参数；8、支持okHttp相关参数，包括拦截器；9、支持Retrofit相关参数；10、支持Cookie管理
 
 #### 4.2.1 全局配置
 
