@@ -346,8 +346,8 @@ abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
 ```kotlin
 /**
  * 描述：生命周期调用顺序：[onAttach] → [onCreate] → [initParameters] → [onCreateView]
- * → [onViewCreated] → [initView] → [onActivityCreated] → [onResume] → [initEvent]
- * → [createObserver] → [onFlyLazyInitView] → [doBusiness] → [onFlySupportVisible]
+ * → [onViewCreated] → [initView] → [createObserver] → [onActivityCreated] → [onResume]
+ * → [initEvent] → [onFlySupportVisible] → [onFlyLazyInitView] → [doBusiness]
  * → [onPause] → [onFlySupportInvisible] → [onDestroyView] → [onDestroy] → [onDetach]
  */
 abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
@@ -356,8 +356,13 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
     var container: ViewGroup? = null
     var rootView: View? = null
 
-    //防止多次加载数据
-    private var isDataLoaded = false
+    //是否是第一次加载数据，防止多次加载数据
+    private var isFirstLoadData = true
+
+    //懒加载初始化优化，防止页面切换动画还未执行完毕时进行数据加载导致渲染卡顿现象
+    private var hasCreateAnimation = false
+    private var isLazyInitView = false
+    private var isAnimationEnd = false
 
     final override fun getContext(): AppCompatActivity = activity
 
@@ -394,36 +399,69 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        isFirstLoadData = true
         //添加网络状态监听
         networkDelegate.addNetworkObserve(this)
         initView(rootView)
+        createObserver()
     }
 
     final override fun onLazyInitView() {
+        super.onLazyInitView()
+        isLazyInitView = true
         initEvent()
-        createObserver()
-        onFlyLazyInitView()
-        tryLoadData()
     }
 
     final override fun onSupportVisible() {
+        super.onSupportVisible()
         onFlySupportVisible()
+        Log.e("susu", "$fragmentTag   onSupportVisible")
 
         if (isCheckNetChanged()) {
             networkDelegate.hasNetWork(this)
         }
-        tryLoadData()
+        if (isFirstLoadData) {
+            if (!hasCreateAnimation || isAnimationEnd) {
+                tryLazyLoad()
+            }
+        } else {
+            if (isNeedReload()) {
+                doBusiness()
+            }
+        }
     }
 
     final override fun onSupportInvisible() {
+        super.onSupportInvisible()
         onFlySupportInvisible()
+        Log.e("susu", "$fragmentTag   onSupportInvisible")
     }
 
-    private fun tryLoadData() {
-        if (isNeedReload() || !isDataLoaded) {
-            doBusiness()
-            isDataLoaded = true
+    override fun onCreateAnimation(transit: Int, enter: Boolean, nextAnim: Int): Animation? {
+        if (nextAnim <= 0) {
+            isAnimationEnd = true
+            return super.onCreateAnimation(transit, enter, nextAnim)
         }
+
+        hasCreateAnimation = true
+        return AnimationUtils.loadAnimation(context, nextAnim).apply {
+            setAnimationListener(object : Animation.AnimationListener {
+                override fun onAnimationStart(animation: Animation?) {}
+                override fun onAnimationRepeat(animation: Animation?) {}
+                override fun onAnimationEnd(animation: Animation?) {
+                    isAnimationEnd = true
+                    if (enter && isLazyInitView) {
+                        tryLazyLoad()
+                    }
+                }
+            })
+        }
+    }
+
+    private fun tryLazyLoad() {
+        onFlyLazyInitView()
+        doBusiness()
+        isFirstLoadData = false
     }
 }
 ```
