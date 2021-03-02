@@ -994,7 +994,7 @@ android {
 ```
 
 #### 2.5.4 Navigation 扩展
-> 详细查看 [NavigationKt](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/integration/ext/NavigationKt.kt)
+> 详细查看 [NavigationKt](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/ext/NavigationKt.kt)
 
 ## 3 功能使用
 
