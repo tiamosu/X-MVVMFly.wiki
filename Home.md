@@ -1320,11 +1320,11 @@ class App : BaseApplication() {
 
 #### 4.2.2 Callback回调
 
-* 主要分为两大类：①、缓存回调 (CacheResultCallback)；②、非缓存回调 (ResultCallback)
+* 主要分为两大类：①、缓存回调 (CacheResultCallback)；②、非缓存回调 (NoCacheResultCallback)
 
 > 缓存回调：主要实现对于字符串 string 进行缓存。其中提供了 StringCallback (返回字符串)、JsonCallback (返回Json数据) 两个回调，用户可自行继承 CacheResultCallback 实现功能。JsonCallback 构造函数提供入参回调 IGenericsSerializator，用户可自行针对 Json 数据进行处理。库中提供了 [JsonConvert](https://github.com/tiamosu/X-MVVMFly/blob/master/fly-http/src/main/java/com/tiamosu/fly/http/convert/JsonConvert.kt) 对于字符串转 Json 数据的一个简单实现。
 
-> 非缓存回调：提供了 BitmapCallback (返回图片Bitmap)、FileCallback (返回文件类型数据)、FileContentCallback (返回文本内容数据) 三个回调，用户可自行继承 ResultCallback 实现功能。
+> 非缓存回调：提供了 BitmapCallback (返回图片Bitmap)、FileCallback (返回文件类型数据)、FileContentCallback (返回文本内容数据) 三个回调，用户可自行继承 NoCacheResultCallback 实现功能。
 
 
 ## 5 结语
