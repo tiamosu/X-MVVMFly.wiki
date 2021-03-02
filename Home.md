@@ -209,10 +209,40 @@ val apiService = getAppComponent().repositoryManager()
 
 ### 2.4 基础类使用
 
-> IFlyBaseView 提供了相关 API，具体实现查看 [BaseFlyActivity](#241-baseflyactivity)、[BaseFlyFragment](#242-baseflyfragment)
+> ActivityAction、FragmentAction、ViewAction、LoadingAction、BundleAction、HandlerAction、KeyboardAction、NetAction 提供了相关 API，具体实现查看 [BaseFlyActivity](#241-baseflyactivity)、[BaseFlyFragment](#242-baseflyfragment)
 
 ```kotlin
-interface IFlyBaseView {
+interface ActivityAction : ViewAction, LoadingAction {
+
+    /**
+     * 可用于初始化前做相关处理，返回false则不进行
+     */
+    fun onCreateInit(savedInstanceState: Bundle?) = true
+
+    /**
+     * loading弹框配置
+     */
+    val loadingConfig: LoadingConfig
+}
+```
+
+```kotlin
+interface FragmentAction : ViewAction, LoadingAction {
+
+    /**
+     * loading弹框配置
+     */
+    val loadingConfig: LoadingConfig
+}
+```
+
+```kotlin
+interface ViewAction {
+
+    /**
+     * 上下文
+     */
+    fun getContext(): Context
 
     /**
      * 用于布局加载，如果[getLayoutId]返回0，则不会生产视图
@@ -223,11 +253,6 @@ interface IFlyBaseView {
      * 生成布局视图
      */
     fun setContentView()
-
-    /**
-     * 上下文
-     */
-    fun getContext(): Context
 
     /**
      * 用于初始化参数
@@ -258,6 +283,226 @@ interface IFlyBaseView {
      * 用于加载数据、处理相关业务逻辑等（Fragment懒加载）
      */
     fun doBusiness()
+}
+```
+
+```kotlin
+interface LoadingAction {
+
+    /**
+     * 展示loading弹框
+     */
+    fun showLoading() {
+        showLoading(null)
+    }
+
+    /**
+     * 展示loading弹框
+     */
+    fun showLoading(config: LoadingConfig?)
+
+    /**
+     * 隐藏loading弹框
+     */
+    fun hideLoading()
+}
+```
+
+```kotlin
+interface BundleAction {
+    val bundle: Bundle?
+
+    fun getInt(name: String): Int {
+        return getInt(name, 0)
+    }
+
+    fun getInt(name: String, defaultValue: Int): Int {
+        val bundle = bundle ?: return defaultValue
+        return bundle.getInt(name, defaultValue)
+    }
+
+    fun getLong(name: String): Long {
+        return getLong(name, 0)
+    }
+
+    fun getLong(name: String, defaultValue: Long): Long {
+        val bundle = bundle ?: return defaultValue
+        return bundle.getLong(name, defaultValue)
+    }
+
+    fun getFloat(name: String): Float {
+        return getFloat(name, 0f)
+    }
+
+    fun getFloat(name: String, defaultValue: Float): Float {
+        val bundle = bundle ?: return defaultValue
+        return bundle.getFloat(name, defaultValue)
+    }
+
+    fun getDouble(name: String): Double {
+        return getDouble(name, 0.0)
+    }
+
+    fun getDouble(name: String, defaultValue: Double): Double {
+        val bundle = bundle ?: return defaultValue
+        return bundle.getDouble(name, defaultValue)
+    }
+
+    fun getBoolean(name: String): Boolean {
+        return getBoolean(name, false)
+    }
+
+    fun getBoolean(name: String, defaultValue: Boolean): Boolean {
+        val bundle = bundle ?: return defaultValue
+        return bundle.getBoolean(name, defaultValue)
+    }
+
+    fun getString(name: String): String? {
+        return getString(name, null)
+    }
+
+    fun getString(name: String, defaultValue: String?): String? {
+        val bundle = bundle ?: return defaultValue
+        return bundle.getString(name)
+    }
+
+    fun <P : Parcelable> getParcelable(name: String): P? {
+        val bundle = bundle ?: return null
+        return bundle.getParcelable(name)
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    fun <S : Serializable> getSerializable(name: String): S? {
+        val bundle = bundle ?: return null
+        return bundle.getSerializable(name) as? S
+    }
+
+    fun getStringArrayList(name: String): ArrayList<String>? {
+        val bundle = bundle ?: return null
+        return bundle.getStringArrayList(name)
+    }
+
+    fun getIntegerArrayList(name: String): ArrayList<Int>? {
+        val bundle = bundle ?: return null
+        return bundle.getIntegerArrayList(name)
+    }
+}
+```
+
+```kotlin
+interface HandlerAction {
+
+    /**
+     * 获取 Handler
+     */
+    val handler get() = HANDLER
+
+    /**
+     * 延迟执行
+     */
+    fun post(r: Runnable?): Boolean {
+        r ?: return false
+        return postDelayed(r, 0)
+    }
+
+    /**
+     * 延迟一段时间执行
+     */
+    fun postDelayed(r: Runnable?, delayMillis: Long): Boolean {
+        r ?: return false
+        var uptimeMillis = delayMillis
+        if (uptimeMillis < 0) {
+            uptimeMillis = 0
+        }
+        return postAtTime(r, SystemClock.uptimeMillis() + uptimeMillis)
+    }
+
+    /**
+     * 在指定的时间执行
+     */
+    fun postAtTime(r: Runnable?, uptimeMillis: Long): Boolean {
+        r ?: return false
+        // 发送和当前对象相关的消息回调
+        return HANDLER.postAtTime(r, this, uptimeMillis)
+    }
+
+    /**
+     * 移除单个消息回调
+     */
+    fun removeCallbacks(r: Runnable?) {
+        r?.let { HANDLER.removeCallbacks(it) }
+    }
+
+    /**
+     * 移除全部消息回调
+     */
+    fun removeCallbacks() {
+        // 移除和当前对象相关的消息回调
+        HANDLER.removeCallbacksAndMessages(this)
+    }
+
+    companion object {
+        val HANDLER = Handler(Looper.getMainLooper())
+    }
+}
+```
+
+```kotlin
+interface KeyboardAction {
+
+    /**
+     * 显示软键盘
+     */
+    fun showKeyboard() {
+        KeyboardUtils.showSoftInput()
+    }
+
+    /**
+     * 显示软键盘
+     */
+    fun showKeyboard(activity: Activity) {
+        KeyboardUtils.showSoftInput(activity)
+    }
+
+    /**
+     * 显示软键盘
+     */
+    fun showKeyboard(view: View) {
+        KeyboardUtils.showSoftInput(view)
+    }
+
+    /**
+     * 隐藏软键盘
+     */
+    fun hideKeyboard(view: View) {
+        KeyboardUtils.hideSoftInput(view)
+    }
+
+    /**
+     * 隐藏软键盘
+     */
+    fun hideKeyboard(activity: Activity) {
+        KeyboardUtils.hideSoftInput(activity)
+    }
+
+    /**
+     * 隐藏软键盘
+     */
+    fun hideKeyboard(window: Window) {
+        KeyboardUtils.hideSoftInput(window)
+    }
+
+    /**
+     * 切换软键盘
+     */
+    fun toggleSoftInput() {
+        KeyboardUtils.toggleSoftInput()
+    }
+}
+```
+
+```kotlin
+interface NetAction {
 
     /**
      * 是否开启网络状态变化监听，默认不开启
@@ -280,43 +525,37 @@ interface IFlyBaseView {
 
 ```kotlin
 /**
- * 描述：生命周期调用顺序：[onCreate] → [initParameters] → [initView] → [initEvent]
- * → [createObserver] → [doBusiness] → [onStart] → [onResume] → [onPause]
- * → [onStop] → [onDestroy]
+ * 描述：生命周期调用顺序：[onCreate] → [initParameters] → [initView] → [createObserver]
+ * → [initEvent] → [doBusiness] → [onStart] → [onResume] → [onPause] → [onStop] → [onDestroy]
  */
-abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
+abstract class BaseFlyActivity : FlySupportActivity(),
+    ActivityAction, BundleAction, HandlerAction, KeyboardAction, NetAction {
+
     private val networkDelegate by lazy { NetworkDelegate() }
+
+    //是否在页面可见时加载数据，防止多次加载数据
+    private var isVisibleLoadData = false
+
+    final override val bundle
+        get() = intent?.extras
+
+    final override fun getContext() = this
+
     var rootView: View? = null
-
-    //防止多次加载数据
-    private var isDataLoaded = false
-
-    //可用于初始化前做相关处理
-    open fun onCreateInit(savedInstanceState: Bundle?) = true
-
-    final override fun getContext(): AppCompatActivity = this
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (!onCreateInit(savedInstanceState)) {
             return
         }
-        initParameters(intent.extras)
+        initParameters(bundle)
         setContentView()
-
+        initView(rootView)
+        createObserver()
+        initEvent()
         //添加网络状态监听
         networkDelegate.addNetworkObserve(this)
-        initView(rootView)
-        initEvent()
-        createObserver()
         tryLoadData(true)
-    }
-
-    override fun setContentView() {
-        if (getLayoutId() > 0) {
-            rootView = View.inflate(getContext(), getLayoutId(), null)
-            setContentView(rootView)
-        }
     }
 
     override fun onResume() {
@@ -327,16 +566,95 @@ abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
         tryLoadData(false)
     }
 
+    override fun onPause() {
+        super.onPause()
+        //隐藏软键盘，避免内存泄漏
+        hideKeyboard(getContext())
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        isVisibleLoadData = false
+        removeCallbacks()
+        hideLoading()
+    }
+
+    override fun finish() {
+        //隐藏软键盘，避免内存泄漏
+        hideKeyboard(getContext())
+        super.finish()
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        //设置为当前的 Intent，避免 Activity 被杀死后重启 Intent 还是最原先的那个
+        setIntent(intent)
+    }
+
+    override fun setContentView() {
+        if (getLayoutId() > 0) {
+            rootView = View.inflate(getContext(), getLayoutId(), null)
+            setContentView(rootView)
+            initSoftKeyboard()
+        }
+    }
+
+    override val loadingConfig by lazy { LoadingConfig() }
+
+    override fun showLoading(config: LoadingConfig?) {
+        val newConfig = config ?: loadingConfig
+        Loader.showLoading(newConfig.delayMillis, newConfig.dialog)
+    }
+
+    override fun hideLoading() {
+        Loader.hideLoading()
+    }
+
+    /**
+     * 初始化软键盘
+     */
+    protected open fun initSoftKeyboard() {
+        //点击外部隐藏软键盘，提升用户体验
+        getContentView()?.clickNoRepeat {
+            //隐藏软键盘，避免内存泄漏
+            hideKeyboard(getContext())
+        }
+    }
+
+    /**
+     * 和 setContentView 对应的方法
+     */
+    fun getContentView(): ViewGroup? {
+        return findViewById(Window.ID_ANDROID_CONTENT)
+    }
+
     private fun tryLoadData(isCreate: Boolean) {
         if (isCreate) {
             doBusiness()
-            isDataLoaded = true
         } else if (isNeedReload()) {
-            if (!isDataLoaded) {
+            if (isVisibleLoadData) {
                 doBusiness()
             }
-            isDataLoaded = false
+            isVisibleLoadData = true
         }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent?): Boolean {
+        val fragments = supportFragmentManager.fragments
+        for (fragment in fragments) {
+            //这个 Fragment 必须是 BaseFlyFragment 的子类，并且处于可见状态
+            if (fragment !is BaseFlyFragment ||
+                fragment.lifecycle.currentState != Lifecycle.State.RESUMED
+            ) {
+                continue
+            }
+            //将按键事件派发给 Fragment 进行处理
+            if (fragment.dispatchKeyEvent(event)) {
+                //如果 Fragment 拦截了这个事件，那么就不交给 Activity 处理
+                return true
+            }
+        }
+        return super.dispatchKeyEvent(event)
     }
 }
 ```
@@ -350,11 +668,10 @@ abstract class BaseFlyActivity : FlySupportActivity(), IFlyBaseView {
  * → [initEvent] → [onFlySupportVisible] → [onFlyLazyInitView] → [doBusiness]
  * → [onPause] → [onFlySupportInvisible] → [onDestroyView] → [onDestroy] → [onDetach]
  */
-abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
+abstract class BaseFlyFragment : FlySupportFragment(),
+    FragmentAction, BundleAction, HandlerAction, KeyboardAction, NetAction {
+
     private val networkDelegate by lazy { NetworkDelegate() }
-    var inflater: LayoutInflater? = null
-    var container: ViewGroup? = null
-    var rootView: View? = null
 
     //是否是第一次加载数据，防止多次加载数据
     private var isFirstLoadData = true
@@ -364,11 +681,18 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
     private var isLazyInitView = false
     private var isAnimationEnd = false
 
-    final override fun getContext(): AppCompatActivity = activity
+    var inflater: LayoutInflater? = null
+    var container: ViewGroup? = null
+    var rootView: View? = null
+
+    final override val bundle
+        get() = arguments
+
+    final override fun getContext() = activity
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        initParameters(arguments)
+        initParameters(bundle)
     }
 
     override fun onCreateView(
@@ -390,32 +714,38 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
         } else {
             // 缓存的 rootView 需要判断是否已经被加过 parent，如果有 parent 需要从 parent 删除，
             // 要不然会发生这个 rootView 已经有 parent 的错误。
-            var viewParent: ViewParent
-            if (rootView!!.parent.also { viewParent = it } is ViewGroup) {
-                (viewParent as ViewGroup).removeView(rootView)
-            }
+            (rootView?.parent as? ViewGroup)?.removeView(rootView)
         }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         isFirstLoadData = true
-        //添加网络状态监听
-        networkDelegate.addNetworkObserve(this)
         initView(rootView)
         createObserver()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        rootView = null
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        removeCallbacks()
     }
 
     final override fun onLazyInitView() {
         super.onLazyInitView()
         isLazyInitView = true
         initEvent()
+        //添加网络状态监听
+        networkDelegate.addNetworkObserve(this)
     }
 
     final override fun onSupportVisible() {
         super.onSupportVisible()
         onFlySupportVisible()
-        Log.e("susu", "$fragmentTag   onSupportVisible")
 
         if (isCheckNetChanged()) {
             networkDelegate.hasNetWork(this)
@@ -434,7 +764,6 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
     final override fun onSupportInvisible() {
         super.onSupportInvisible()
         onFlySupportInvisible()
-        Log.e("susu", "$fragmentTag   onSupportInvisible")
     }
 
     override fun onCreateAnimation(transit: Int, enter: Boolean, nextAnim: Int): Animation? {
@@ -450,7 +779,7 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
                 override fun onAnimationRepeat(animation: Animation?) {}
                 override fun onAnimationEnd(animation: Animation?) {
                     isAnimationEnd = true
-                    if (enter && isLazyInitView) {
+                    if (enter && isLazyInitView && isFirstLoadData) {
                         tryLazyLoad()
                     }
                 }
@@ -458,11 +787,57 @@ abstract class BaseFlyFragment : FlySupportFragment(), IFlyBaseView {
         }
     }
 
+    override val loadingConfig by lazy { LoadingConfig() }
+
+    override fun showLoading(config: LoadingConfig?) {
+        val newConfig = config ?: loadingConfig
+        (context as? BaseFlyActivity)?.showLoading(newConfig)
+    }
+
+    override fun hideLoading() {
+        (context as? BaseFlyActivity)?.hideLoading()
+    }
+
     private fun tryLazyLoad() {
         onFlyLazyInitView()
         doBusiness()
         isFirstLoadData = false
     }
+
+    /**
+     * Fragment 按键事件派发
+     */
+    internal fun dispatchKeyEvent(event: KeyEvent?): Boolean {
+        val fragments = childFragmentManager.fragments
+        for (fragment in fragments) {
+            //这个子 Fragment 必须是 BaseFlyFragment 的子类，并且处于可见状态
+            if (fragment !is BaseFlyFragment ||
+                fragment.lifecycle.currentState != Lifecycle.State.RESUMED
+            ) {
+                continue
+            }
+            //将按键事件派发给子 Fragment 进行处理
+            if (fragment.dispatchKeyEvent(event)) {
+                //如果子 Fragment 拦截了这个事件，那么就不交给父 Fragment 处理
+                return true
+            }
+        }
+        return when (event?.action) {
+            KeyEvent.ACTION_DOWN -> onKeyDown(event.keyCode, event)
+            KeyEvent.ACTION_UP -> onKeyUp(event.keyCode, event)
+            else -> false
+        }
+    }
+
+    /**
+     * 按键按下事件回调，默认不拦截按键事件
+     */
+    open fun onKeyDown(keyCode: Int, event: KeyEvent) = false
+
+    /**
+     * 按键抬起事件回调，默认不拦截按键事件
+     */
+    open fun onKeyUp(keyCode: Int, event: KeyEvent) = false
 }
 ```
 
