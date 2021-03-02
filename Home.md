@@ -847,7 +847,7 @@ abstract class BaseFlyFragment : FlySupportFragment(),
 
 ```kotlin
 open class FlySupportFragment : Fragment(), IFlySupportFragment {
-    protected val fragmentTag by lazy { this.javaClass.simpleName }
+    protected val fragmentTag: String by lazy { this.javaClass.simpleName }
     private val delegate by lazy { FlySupportFragmentDelegate(this) }
     internal lateinit var activity: AppCompatActivity
 
@@ -855,66 +855,58 @@ open class FlySupportFragment : Fragment(), IFlySupportFragment {
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
-        Log.d(fragmentTag, "onAttach")
+        Log.e(fragmentTag, "onAttach")
         delegate.onAttach()
         activity = context as AppCompatActivity
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.d(fragmentTag, "onCreate")
-        delegate.onCreate(savedInstanceState)
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        delegate.onSaveInstanceState(outState)
+        Log.e(fragmentTag, "onCreate")
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        Log.d(fragmentTag, "onCreateView")
+        Log.e(fragmentTag, "onCreateView")
         super.onViewCreated(view, savedInstanceState)
-        Log.d(fragmentTag, "onViewCreated")
+        Log.e(fragmentTag, "onViewCreated")
     }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
-        Log.d(fragmentTag, "onActivityCreated")
-        delegate.onActivityCreated()
+        Log.e(fragmentTag, "onActivityCreated")
     }
 
     override fun onResume() {
         super.onResume()
-        Log.d(fragmentTag, "onResume")
+        Log.e(fragmentTag, "onResume")
         delegate.onResume()
     }
 
     override fun onPause() {
         super.onPause()
-        Log.d(fragmentTag, "onPause")
+        Log.e(fragmentTag, "onPause")
         delegate.onPause()
     }
 
     override fun onDestroyView() {
-        Log.d(fragmentTag, "onDestroyView")
+        Log.e(fragmentTag, "onDestroyView")
         delegate.onDestroyView()
         super.onDestroyView()
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        Log.d(fragmentTag, "onDestroy")
+        Log.e(fragmentTag, "onDestroy")
     }
 
     override fun onDetach() {
         super.onDetach()
-        Log.d(fragmentTag, "onDetach")
+        Log.e(fragmentTag, "onDetach")
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
-        Log.d(fragmentTag, "onHiddenChanged：$hidden")
-        delegate.onHiddenChanged(hidden)
+        Log.e(fragmentTag, "onHiddenChanged：$hidden")
     }
 
     override fun onLazyInitView() {}
@@ -925,7 +917,7 @@ open class FlySupportFragment : Fragment(), IFlySupportFragment {
      * 用于某些场景的懒加载，比如 FragmentAdapter 的懒加载、同级 Fragment 切换的懒加载
      */
     override fun onFlyLazyInitView() {
-        Log.d(
+        Log.e(
             fragmentTag,
             "onFlyLazyInitView 用于某些场景的懒加载，比如 FragmentAdapter 的懒加载、同级 Fragment 切换的懒加载"
         )
@@ -935,14 +927,14 @@ open class FlySupportFragment : Fragment(), IFlySupportFragment {
      * Fragment 对用户可见时
      */
     override fun onFlySupportVisible() {
-        Log.d(fragmentTag, "onFlySupportVisible 真正的 Resume，开始相关操作")
+        Log.e(fragmentTag, "onFlySupportVisible 真正的 Resume，开始相关操作")
     }
 
     /**
      * Fragment 对用户不可见时
      */
     override fun onFlySupportInvisible() {
-        Log.d(fragmentTag, "onFlySupportInvisible 真正的 Pause，结束相关操作")
+        Log.e(fragmentTag, "onFlySupportInvisible 真正的 Pause，结束相关操作")
     }
 
     /**
