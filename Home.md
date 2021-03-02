@@ -956,7 +956,7 @@ open class FlySupportFragment : Fragment(), IFlySupportFragment {
 > 重写函数 onBackPressedSupport() : Boolean 即可，示例请查看 [MainFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/app/src/main/java/com/tiamosu/fly/demo/ui/fragments/MainFragment.kt)
 
 #### 2.4.5 ViewPager2 动态刷新示例
-> 详情请查看 [ViewPager2Fragment](https://github.com/tiamosu/X-MVVMFly/blob/master/app/src/main/java/com/tiamosu/fly/demo/ui/fragments/ViewPager2Fragment.kt)
+> 详情请查看 [NewsFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/app/src/main/java/com/tiamosu/fly/demo/ui/fragments/NewsFragment.kt)
 
 ### 2.5 MVVM
 
