@@ -2,16 +2,35 @@
 
 ### 1.1 导入框架
 
-```gradle
-implementation 'me.tiamosu:fly:{最新版}'
+```groovy
+allprojects {
+    repositories {
+        google()
+        jcenter()
+        maven { url 'https://jitpack.io' }
+    }
+}
+```
+
+```groovy
+implementation 'com.github.tiamosu:X-MVVMFly:{最新版}'
+```
+
+## 可单独依赖模块：
+### fly（必需）
+```groovy
+implementation 'com.github.tiamosu.X-MVVMFly:fly:{最新版}'
+```
 
 ---------------------- 以下是扩展库 ----------------------
+### fly-http（RxJava2 + Retrofit2 + OkHttp）（可选）
+```groovy
+implementation 'com.github.tiamosu.X-MVVMFly:fly-http:{最新版}'
+```
 
-//想使用 Glide 请依赖 fly-imageloader-glide 扩展库
-implementation 'me.tiamosu:fly-imageloader-glide:{最新版}' 
-
-//想使用 FlyHttp ( RxJava2 + Retrofit2 + OkHttp ) 请依赖 fly-http 扩展库
-implementation 'me.tiamosu:fly-http:{最新版}' 
+### fly-imageloader-glide（Glide 加载图片）（可选）
+```groovy
+implementation 'com.github.tiamosu.X-MVVMFly:fly-imageloader-glide:{最新版}'
 ```
 
 ### 1.2 配置 build.gradle
@@ -1248,12 +1267,6 @@ class GlobalConfiguration : ConfigModule {
 
 > fly-imageloader-glide 扩展库中实现了基于 Glide 的 ImageLoaderStrategy, 如果想使用其他图片加载框架, 请自行实现 ImageLoaderStrategy, 关于 ImageLoaderStrategy 的介绍, 请看 [这里](#34-imageloader-如何扩展以及切换图片请求框架)
 
-* 依赖 fly-imageloader-glide
-
-```gradle
-implementation 'me.tiamosu:fly-imageloader-glide:{最新版}' 
-```
-
 * 注册 GlideImageLoaderStrategy
 
 ```kotlin
@@ -1281,12 +1294,6 @@ ImageLoader.loadImage(
 ```
 
 ### 4.2 fly-http
-
-* 依赖 fly-http
-
-```gradle
-implementation 'me.tiamosu:fly-http:{最新版}' 
-```
 
 > 该库基于 [RxEasyHttp](https://github.com/zhou-you/RxEasyHttp) 实现的。主要功能：1、全局设置超时时间；2、支持请求错误重试相关参数，包括重试次数、重试延时时间；3、支持支持get、post、put、delete请求；4、支持支持自定义请求；5、支持文件上传、下载（支持断点下载）；6、支持全局公共请求头；7、支持全局公共参数；8、支持okHttp相关参数，包括拦截器；9、支持Retrofit相关参数；10、支持Cookie管理
 
