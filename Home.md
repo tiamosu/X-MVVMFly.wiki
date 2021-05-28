@@ -1193,7 +1193,6 @@ class App : BaseApplication() {
         val httpHeaders = HttpHeaders()
         httpHeaders.put(HttpHeaders.HEAD_KEY_USER_AGENT, HttpHeaders.userAgent)
         FlyHttp.instance
-            .debug("FlyHttp", BuildConfig.DEBUG)
             .setBaseUrl(Api.APP_DOMAIN)
             .setReadTimeOut(60 * 1000)
             .setWriteTimeOut(60 * 1000)
@@ -1201,8 +1200,8 @@ class App : BaseApplication() {
             .setOkHttpProxy(Proxy.NO_PROXY)
             .setHostnameVerifier(HttpsUtils.DefaultHostnameVerifier())
             .setCertificates()
-            .addInterceptor(CustomSignInterceptor())
             .setOkHttpConnectionPool(ConnectionPool())
+            .setPrintEnable(true)
             .setCallbackExecutor(getAppComponent().executorService())
             .addCommonHeaders(httpHeaders)
     }
