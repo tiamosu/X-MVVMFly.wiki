@@ -237,21 +237,11 @@ interface ActivityAction : ViewAction, LoadingAction {
      * 可用于初始化前做相关处理，返回false则不进行
      */
     fun onCreateInit(savedInstanceState: Bundle?) = true
-
-    /**
-     * loading弹框配置
-     */
-    val loadingConfig: LoadingConfig
 }
 ```
 
 ```kotlin
 interface FragmentAction : ViewAction, LoadingAction {
-
-    /**
-     * loading弹框配置
-     */
-    val loadingConfig: LoadingConfig
 }
 ```
 
@@ -262,16 +252,6 @@ interface ViewAction {
      * 上下文
      */
     fun getContext(): Context
-
-    /**
-     * 用于布局加载，如果[getLayoutId]返回0，则不会生产视图
-     */
-    fun getLayoutId(): Int
-
-    /**
-     * 生成布局视图
-     */
-    fun setContentView()
 
     /**
      * 用于初始化参数
@@ -292,11 +272,6 @@ interface ViewAction {
      * 创建观察者
      */
     fun createObserver()
-
-    /**
-     * 再次可见时，是否重新请求数据，默认为false则只请求一次数据
-     */
-    fun isNeedReload() = false
 
     /**
      * 用于加载数据、处理相关业务逻辑等（Fragment懒加载）
@@ -545,44 +520,48 @@ interface NetAction {
 ```kotlin
 /**
  * 描述：生命周期调用顺序：[onCreate] → [initParameters] → [initView] → [createObserver]
- * → [initEvent] → [doBusiness] → [onStart] → [onResume] → [onPause] → [onStop] → [onDestroy]
+ * → [onStart] → [onResume] → [initEvent] → [doBusiness] → [onPause] → [onStop] → [onDestroy]
  */
-abstract class BaseFlyActivity : FlySupportActivity(),
+abstract class BaseFlyActivity : FlyDataBindingActivity(),
     ActivityAction, BundleAction, HandlerAction, KeyboardAction, NetAction {
 
     private val networkDelegate by lazy { NetworkDelegate() }
 
     //是否在页面可见时加载数据，防止多次加载数据
-    private var isVisibleLoadData = false
+    private var isVisibleLoadData = true
 
     final override val bundle
         get() = intent?.extras
 
     final override fun getContext() = this
 
-    var rootView: View? = null
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (!onCreateInit(savedInstanceState)) {
             return
         }
-        initParameters(bundle)
-        setContentView()
-        initView(rootView)
-        createObserver()
-        initEvent()
         //添加网络状态监听
         networkDelegate.addNetworkObserve(this)
-        tryLoadData(true)
+
+        initSoftKeyboard()
+        initParameters(bundle)
+        initView(rootView)
+        createObserver()
+    }
+
+    /**
+     * 页面可见时加载
+     */
+    private fun onLazyLoad() {
+        if (!isVisibleLoadData) return
+        isVisibleLoadData = false
+        initEvent()
+        doBusiness()
     }
 
     override fun onResume() {
         super.onResume()
-        if (isCheckNetChanged()) {
-            networkDelegate.hasNetWork(this)
-        }
-        tryLoadData(false)
+        onLazyLoad()
     }
 
     override fun onPause() {
@@ -593,9 +572,8 @@ abstract class BaseFlyActivity : FlySupportActivity(),
 
     override fun onDestroy() {
         super.onDestroy()
-        isVisibleLoadData = false
         removeCallbacks()
-        hideLoading()
+        isVisibleLoadData = true
     }
 
     override fun finish() {
@@ -610,19 +588,10 @@ abstract class BaseFlyActivity : FlySupportActivity(),
         setIntent(intent)
     }
 
-    override fun setContentView() {
-        if (getLayoutId() > 0) {
-            rootView = View.inflate(getContext(), getLayoutId(), null)
-            setContentView(rootView)
-            initSoftKeyboard()
-        }
-    }
-
-    override val loadingConfig by lazy { LoadingConfig() }
-
     override fun showLoading(config: LoadingConfig?) {
-        val newConfig = config ?: loadingConfig
-        Loader.showLoading(newConfig.delayMillis, newConfig.dialog)
+        val newConfig = config ?: LoadingConfig()
+        val dialog = newConfig.dialog ?: FlyLoadingDialog(getContext())
+        Loader.showLoading(newConfig.delayMillis, dialog)
     }
 
     override fun hideLoading() {
@@ -645,17 +614,6 @@ abstract class BaseFlyActivity : FlySupportActivity(),
      */
     fun getContentView(): ViewGroup? {
         return findViewById(Window.ID_ANDROID_CONTENT)
-    }
-
-    private fun tryLoadData(isCreate: Boolean) {
-        if (isCreate) {
-            doBusiness()
-        } else if (isNeedReload()) {
-            if (isVisibleLoadData) {
-                doBusiness()
-            }
-            isVisibleLoadData = true
-        }
     }
 
     override fun dispatchKeyEvent(event: KeyEvent?): Boolean {
@@ -684,25 +642,13 @@ abstract class BaseFlyActivity : FlySupportActivity(),
 /**
  * 描述：生命周期调用顺序：[onAttach] → [onCreate] → [initParameters] → [onCreateView]
  * → [onViewCreated] → [initView] → [createObserver] → [onActivityCreated] → [onResume]
- * → [initEvent] → [onFlySupportVisible] → [onFlyLazyInitView] → [doBusiness]
+ * → [onFlySupportVisible] → [onFlyLazyInitView] → [initEvent] → [doBusiness]
  * → [onPause] → [onFlySupportInvisible] → [onDestroyView] → [onDestroy] → [onDetach]
  */
-abstract class BaseFlyFragment : FlySupportFragment(),
+abstract class BaseFlyFragment : FlyDataBindingFragment(),
     FragmentAction, BundleAction, HandlerAction, KeyboardAction, NetAction {
 
     private val networkDelegate by lazy { NetworkDelegate() }
-
-    //是否是第一次加载数据，防止多次加载数据
-    private var isFirstLoadData = true
-
-    //懒加载初始化优化，防止页面切换动画还未执行完毕时进行数据加载导致渲染卡顿现象
-    private var hasCreateAnimation = false
-    private var isLazyInitView = false
-    private var isAnimationEnd = false
-
-    var inflater: LayoutInflater? = null
-    var container: ViewGroup? = null
-    var rootView: View? = null
 
     final override val bundle
         get() = arguments
@@ -714,39 +660,13 @@ abstract class BaseFlyFragment : FlySupportFragment(),
         initParameters(bundle)
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        this.inflater = inflater
-        this.container = container
-        setContentView()
-        return rootView
-    }
-
-    override fun setContentView() {
-        if (rootView == null) {
-            if (getLayoutId() > 0) {
-                rootView = inflater?.inflate(getLayoutId(), container, false)
-            }
-        } else {
-            // 缓存的 rootView 需要判断是否已经被加过 parent，如果有 parent 需要从 parent 删除，
-            // 要不然会发生这个 rootView 已经有 parent 的错误。
-            (rootView?.parent as? ViewGroup)?.removeView(rootView)
-        }
-    }
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        isFirstLoadData = true
+        //添加网络状态监听
+        networkDelegate.addNetworkObserve(this)
+
         initView(rootView)
         createObserver()
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        rootView = null
     }
 
     override fun onDestroy() {
@@ -754,73 +674,18 @@ abstract class BaseFlyFragment : FlySupportFragment(),
         removeCallbacks()
     }
 
-    final override fun onLazyInitView() {
-        super.onLazyInitView()
-        isLazyInitView = true
+    override fun onFlyLazyInitView() {
+        super.onFlyLazyInitView()
         initEvent()
-        //添加网络状态监听
-        networkDelegate.addNetworkObserve(this)
+        doBusiness()
     }
-
-    final override fun onSupportVisible() {
-        super.onSupportVisible()
-        onFlySupportVisible()
-
-        if (isCheckNetChanged()) {
-            networkDelegate.hasNetWork(this)
-        }
-        if (isFirstLoadData) {
-            if (!hasCreateAnimation || isAnimationEnd) {
-                tryLazyLoad()
-            }
-        } else {
-            if (isNeedReload()) {
-                doBusiness()
-            }
-        }
-    }
-
-    final override fun onSupportInvisible() {
-        super.onSupportInvisible()
-        onFlySupportInvisible()
-    }
-
-    override fun onCreateAnimation(transit: Int, enter: Boolean, nextAnim: Int): Animation? {
-        if (nextAnim <= 0) {
-            isAnimationEnd = true
-            return super.onCreateAnimation(transit, enter, nextAnim)
-        }
-
-        hasCreateAnimation = true
-        return AnimationUtils.loadAnimation(context, nextAnim).apply {
-            setAnimationListener(object : Animation.AnimationListener {
-                override fun onAnimationStart(animation: Animation?) {}
-                override fun onAnimationRepeat(animation: Animation?) {}
-                override fun onAnimationEnd(animation: Animation?) {
-                    isAnimationEnd = true
-                    if (enter && isLazyInitView && isFirstLoadData) {
-                        tryLazyLoad()
-                    }
-                }
-            })
-        }
-    }
-
-    override val loadingConfig by lazy { LoadingConfig() }
 
     override fun showLoading(config: LoadingConfig?) {
-        val newConfig = config ?: loadingConfig
-        (context as? BaseFlyActivity)?.showLoading(newConfig)
+        (context as? BaseFlyActivity)?.showLoading(config)
     }
 
     override fun hideLoading() {
         (context as? BaseFlyActivity)?.hideLoading()
-    }
-
-    private fun tryLazyLoad() {
-        onFlyLazyInitView()
-        doBusiness()
-        isFirstLoadData = false
     }
 
     /**
@@ -862,102 +727,121 @@ abstract class BaseFlyFragment : FlySupportFragment(),
 
 #### 2.4.3 ViewPager2 懒加载适配
 
-> 详情查看：[FlySupportFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/fragmentation/FlySupportFragment.kt)
+> 详情查看：[FlySupportFragment](https://gitee.com/tiamosu/FlyNavigation/blob/master/fly-navigation/src/main/java/com/tiamosu/navigation/page/FlySupportFragment.kt)
 
 ```kotlin
 open class FlySupportFragment : Fragment(), IFlySupportFragment {
-    protected val fragmentTag: String by lazy { this.javaClass.simpleName }
     private val delegate by lazy { FlySupportFragmentDelegate(this) }
-    internal lateinit var activity: AppCompatActivity
+    protected val fragmentTag: String by lazy { this.javaClass.simpleName }
+
+    protected lateinit var activity: AppCompatActivity
+
+    //是否是第一次加载数据，防止多次加载数据
+    private var isFirstLoadData = true
+
+    //懒加载初始化优化，防止页面切换动画还未执行完毕时进行数据加载导致渲染卡顿现象
+    private var hasCreateAnimation = false
+    private var isAnimationEnd = false
 
     override fun getSupportDelegate() = delegate
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
-        Log.e(fragmentTag, "onAttach")
         delegate.onAttach()
         activity = context as AppCompatActivity
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        Log.e(fragmentTag, "onCreate")
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        Log.e(fragmentTag, "onCreateView")
-        super.onViewCreated(view, savedInstanceState)
-        Log.e(fragmentTag, "onViewCreated")
-    }
-
-    override fun onActivityCreated(savedInstanceState: Bundle?) {
-        super.onActivityCreated(savedInstanceState)
-        Log.e(fragmentTag, "onActivityCreated")
-    }
-
     override fun onResume() {
         super.onResume()
-        Log.e(fragmentTag, "onResume")
         delegate.onResume()
     }
 
     override fun onPause() {
         super.onPause()
-        Log.e(fragmentTag, "onPause")
         delegate.onPause()
     }
 
     override fun onDestroyView() {
-        Log.e(fragmentTag, "onDestroyView")
         delegate.onDestroyView()
+        isFirstLoadData = true
+        hasCreateAnimation = false
+        isAnimationEnd = false
         super.onDestroyView()
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        Log.e(fragmentTag, "onDestroy")
-    }
+    override fun onCreateAnimation(transit: Int, enter: Boolean, nextAnim: Int): Animation? {
+        if (nextAnim <= 0) {
+            isAnimationEnd = true
+            return super.onCreateAnimation(transit, enter, nextAnim)
+        }
 
-    override fun onDetach() {
-        super.onDetach()
-        Log.e(fragmentTag, "onDetach")
+        //导航图中app:startDestination设定的fragment没有执行onCreateAnimation使用
+        hasCreateAnimation = true
+        return AnimationUtils.loadAnimation(context, nextAnim).apply {
+            setAnimationListener(object : Animation.AnimationListener {
+                override fun onAnimationStart(animation: Animation?) {}
+                override fun onAnimationRepeat(animation: Animation?) {}
+                override fun onAnimationEnd(animation: Animation?) {
+                    if (enter) {
+                        isAnimationEnd = true
+                        tryLazyLoad()
+                    }
+                }
+            })
+        }
     }
-
-    override fun onHiddenChanged(hidden: Boolean) {
-        super.onHiddenChanged(hidden)
-        Log.e(fragmentTag, "onHiddenChanged：$hidden")
-    }
-
-    override fun onLazyInitView() {}
-    override fun onSupportVisible() {}
-    override fun onSupportInvisible() {}
 
     /**
-     * 用于某些场景的懒加载，比如 FragmentAdapter 的懒加载、同级 Fragment 切换的懒加载
+     * 执行懒加载初始化
      */
-    override fun onFlyLazyInitView() {
-        Log.e(
-            fragmentTag,
-            "onFlyLazyInitView 用于某些场景的懒加载，比如 FragmentAdapter 的懒加载、同级 Fragment 切换的懒加载"
-        )
+    private fun tryLazyLoad() {
+        if (isFirstLoadData
+            && isFlySupportVisible()
+            && (!hasCreateAnimation || isAnimationEnd)
+        ) {
+            isFirstLoadData = false
+            onFlyLazyInitView()
+        }
     }
 
     /**
      * Fragment 对用户可见时
      */
-    override fun onFlySupportVisible() {
-        Log.e(fragmentTag, "onFlySupportVisible 真正的 Resume，开始相关操作")
+    final override fun onSupportVisible() {
+        onFlySupportVisible()
+        tryLazyLoad()
     }
 
     /**
      * Fragment 对用户不可见时
      */
-    override fun onFlySupportInvisible() {
-        Log.e(fragmentTag, "onFlySupportInvisible 真正的 Pause，结束相关操作")
+    override fun onSupportInvisible() {
+        onFlySupportInvisible()
     }
 
     /**
-     * 当 Fragment 对用户可见，执行 [onFlySupportVisible]
+     * 用于某些场景的懒加载，比如 FragmentAdapter 的懒加载、同级 Fragment 切换的懒加载
+     */
+    @CallSuper
+    override fun onFlyLazyInitView() {
+    }
+
+    /**
+     * Fragment 对用户可见时
+     */
+    @CallSuper
+    override fun onFlySupportVisible() {
+    }
+
+    /**
+     * Fragment 对用户不可见时
+     */
+    @CallSuper
+    override fun onFlySupportInvisible() {
+    }
+
+    /**
+     * 当 Fragment 对用户可见，执行 [onSupportVisible]
      */
     override fun isFlySupportVisible() = delegate.isSupportVisible()
 
@@ -988,7 +872,7 @@ open class FlySupportFragment : Fragment(), IFlySupportFragment {
  private val viewModel: MainViewModel by lazyViewModel(vararg arguments: Any)
 ```
 
-> Demo 中还实现了 Application 级的 [SharedViewModel](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/callback/SharedViewModel.kt) ，可用于页面间通信。
+> Demo 中还实现了 Application 级的 [SharedViewModel](https://github.com/tiamosu/X-MVVMFly/blob/master/app/src/main/java/com/tiamosu/fly/demo/bridge/callback/SharedViewModel.kt) ，可用于页面间通信。
 
 #### 2.5.2 LiveData
 
@@ -996,7 +880,11 @@ open class FlySupportFragment : Fragment(), IFlySupportFragment {
 
 #### 2.5.3 DataBinding
 
-> Demo 中提供了 [BaseVmDbActivity](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/base/BaseVmDbActivity.kt)、[BaseVmDbFragment](https://github.com/tiamosu/X-MVVMFly/blob/master/easy-core/src/main/java/com/tiamosu/fly/core/base/BaseVmDbFragment.kt)，具体用法：[查看示例](https://github.com/tiamosu/X-MVVMFly/blob/master/app/src/main/java/com/tiamosu/fly/demo/ui/fragments/MainFragment.kt)
+> 详情查看：[FlyDataBindingActivity](https://gitee.com/tiamosu/FlyNavigation/blob/master/fly-databinding/src/main/java/com/tiamosu/databinding/page/FlyDataBindingActivity.kt)
+
+[FlyDataBindingFragment](https://gitee.com/tiamosu/FlyNavigation/blob/master/fly-databinding/src/main/java/com/tiamosu/databinding/page/FlyDataBindingFragment.kt)，
+
+具体用法：[查看示例](https://github.com/tiamosu/X-MVVMFly/blob/master/app/src/main/java/com/tiamosu/fly/demo/ui/fragments/MainFragment.kt)
 
 ```gradle
 android {
@@ -1013,7 +901,7 @@ android {
 ```
 
 #### 2.5.4 Navigation 扩展
-> 详细查看 [NavigationExt](https://github.com/tiamosu/X-MVVMFly/blob/master/fly/src/main/java/com/tiamosu/fly/ext/NavigationExt.kt)
+> 详细查看 [FlyNavigationExt](https://gitee.com/tiamosu/FlyNavigation/blob/master/fly-navigation/src/main/java/com/tiamosu/navigation/ext/FlyNavigationExt.kt)
 
 ## 3 功能使用
 
