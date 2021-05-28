@@ -880,9 +880,7 @@ open class FlySupportFragment : Fragment(), IFlySupportFragment {
 
 #### 2.5.3 DataBinding
 
-> 详情查看：[FlyDataBindingActivity](https://gitee.com/tiamosu/FlyNavigation/blob/master/fly-databinding/src/main/java/com/tiamosu/databinding/page/FlyDataBindingActivity.kt)
-
-[FlyDataBindingFragment](https://gitee.com/tiamosu/FlyNavigation/blob/master/fly-databinding/src/main/java/com/tiamosu/databinding/page/FlyDataBindingFragment.kt)，
+> 详情查看：[FlyDataBindingActivity](https://gitee.com/tiamosu/FlyNavigation/blob/master/fly-databinding/src/main/java/com/tiamosu/databinding/page/FlyDataBindingActivity.kt)、[FlyDataBindingFragment](https://gitee.com/tiamosu/FlyNavigation/blob/master/fly-databinding/src/main/java/com/tiamosu/databinding/page/FlyDataBindingFragment.kt)
 
 具体用法：[查看示例](https://github.com/tiamosu/X-MVVMFly/blob/master/app/src/main/java/com/tiamosu/fly/demo/ui/fragments/MainFragment.kt)
 
