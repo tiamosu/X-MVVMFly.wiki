@@ -6,31 +6,33 @@
 allprojects {
     repositories {
         google()
+        mavenCentral()
         jcenter()
         maven { url 'https://jitpack.io' }
+
+        //或者 sonatype
+        maven {url "https://s01.oss.sonatype.org/content/groups/public"}
+        maven {url "https://s01.oss.sonatype.org/content/repositories/releases"}
     }
 }
+
 ```
 
-```groovy
-implementation 'com.github.tiamosu:X-MVVMFly:{最新版}'
-```
 
-## 可单独依赖模块：
 ### fly（必需）
 ```groovy
-implementation 'com.github.tiamosu.X-MVVMFly:fly:{最新版}'
+implementation 'com.gitee.tiamosu:fly:{最新版}'
 ```
 
 ---------------------- 以下是扩展库 ----------------------
 ### fly-http（RxJava2 + Retrofit2 + OkHttp）（可选）
 ```groovy
-implementation 'com.github.tiamosu.X-MVVMFly:fly-http:{最新版}'
+implementation 'com.gitee.tiamosu:fly-http:{最新版}'
 ```
 
 ### fly-imageloader-glide（Glide 加载图片）（可选）
 ```groovy
-implementation 'com.github.tiamosu.X-MVVMFly:fly-imageloader-glide:{最新版}'
+implementation 'com.gitee.tiamosu:fly-imageloader-glide:{最新版}'
 ```
 
 ### 1.2 配置 build.gradle
